@@ -1,0 +1,7 @@
+node_modules/
+dist/
+android/
+*.log
+__pycache__/
+contexto_uz.db
+embeddings.npy

@@ -1,0 +1,29 @@
+{
+  "name": "konteksto-uz",
+  "version": "1.0.0",
+  "description": "KONTEKSTO UZ - o'zbekcha so'z topish o'yini",
+  "author": "Konteksto UZ",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-exe": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "uz.konteksto.desktop",
+    "productName": "Konteksto UZ",
+    "files": ["electron-main.js", "www/**/*"],
+    "win": {
+      "icon": "www/icon-512.png",
+      "signAndEditExecutable": false,
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

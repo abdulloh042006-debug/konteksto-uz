@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Konteksto UZ ilova ikonkasi">
+  <defs>
+    <!-- Chuqur tungi fon gradienti -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="55%" stop-color="#13203d" />
+      <stop offset="100%" stop-color="#172a52" />
+    </linearGradient>
+
+    <!-- Asosiy K harfi gradienti -->
+    <linearGradient id="kGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+
+    <!-- Yaqinlik indikator chiziqlari gradientlari -->
+    <linearGradient id="greenBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="yellowBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+    <linearGradient id="redBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#f87171" />
+    </linearGradient>
+
+    <!-- Yorug'lik soyasi -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Asosiy yumaloqlangan fon (Android/Windows/iOS squircle uslubi) -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="#263b66" stroke-width="8" />
+
+  <!-- Dekorativ nozik yorug'lik doirasi -->
+  <circle cx="385" cy="120" r="110" fill="#38bdf8" opacity="0.08" />
+  <circle cx="130" cy="400" r="120" fill="#10b981" opacity="0.07" />
+
+  <!-- Stilistik "K" harfi (Konteksto ramzi) -->
+  <g filter="url(#glow)">
+    <path
+      d="M118 112
+         C118 98 129 88 143 88
+         H168
+         C182 88 192 98 192 112
+         V212
+         L296 100
+         C306 90 321 88 334 94
+         L352 104
+         C366 112 368 131 356 143
+         L256 244
+         L362 356
+         C374 369 370 390 354 397
+         L334 406
+         C320 412 304 409 294 398
+         L192 284
+         V380
+         C192 394 182 404 168 404
+         H143
+         C129 404 118 394 118 380
+         Z"
+      fill="url(#kGrad)"
+    />
+  </g>
+
+  <!-- Semantik yaqinlik chiziqlari (Yashil #1, Sariq, Qizil) -->
+  <g transform="translate(88, 424)">
+    <rect x="0" y="0" width="160" height="22" rx="11" fill="url(#greenBar)" />
+    <rect x="174" y="0" width="96" height="22" rx="11" fill="url(#yellowBar)" />
+    <rect x="284" y="0" width="52" height="22" rx="11" fill="url(#redBar)" />
+  </g>
+
+  <!-- Yuqori o'ng burchakdagi UZ nishoni -->
+  <g transform="translate(352, 54)">
+    <rect x="0" y="0" width="98" height="46" rx="16" fill="#38bdf8" />
+    <text
+      x="49"
+      y="32"
+      text-anchor="middle"
+      font-family="Segoe UI, Roboto, Arial, sans-serif"
+      font-size="26"
+      font-weight="900"
+      letter-spacing="2"
+      fill="#0b1120"
+    >UZ</text>
+  </g>
+</svg>

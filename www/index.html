@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="O‘zbekcha Contexto so‘z topish o‘yini — Sun’iy intellekt yordamida ma’no yaqinligi bo‘yicha yashirin so‘zni toping." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>KONTEKSTO UZ — O‘zbekcha So‘z Topish O‘yini</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #131c31;
+      --bg-card: #18233a;
+      --bg-hover: #1f2d4a;
+      --border: #263554;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.22);
+      --yellow: #f59e0b;
+      --yellow-bg: rgba(245, 158, 11, 0.22);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.22);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+
+    html.light {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --green: #059669;
+      --green-bg: rgba(16, 185, 129, 0.18);
+      --yellow: #d97706;
+      --yellow-bg: rgba(245, 158, 11, 0.2);
+      --red: #dc2626;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: env(safe-area-inset-top, 12px) 14px env(safe-area-inset-bottom, 24px);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 8px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      user-select: none;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-uz {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #0b1120;
+      letter-spacing: 0.05em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Info Strip */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      padding: 2px 4px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-item strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .engine-pill {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .engine-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .engine-dot.api {
+      background: var(--accent);
+    }
+
+    /* Input Area */
+    .input-form {
+      position: relative;
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    #wordInput {
+      width: 100%;
+      padding: 14px 16px;
+      padding-right: 92px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #wordInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    #wordInput::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .script-indicator {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .script-indicator.visible {
+      opacity: 1;
+    }
+
+    .submit-btn {
+      padding: 0 20px;
+      border-radius: var(--radius);
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.94;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Action Pills */
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 105px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .action-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .action-btn.danger:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* Toast / Message Banner */
+    .feedback-banner {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .feedback-banner.show {
+      display: flex;
+    }
+
+    .feedback-banner.error {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: var(--text);
+    }
+
+    .feedback-banner.info {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--text);
+    }
+
+    .feedback-banner.success {
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      color: var(--text);
+    }
+
+    /* Win Card */
+    .win-card {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 2px solid var(--green);
+      box-shadow: var(--shadow);
+      animation: popIn 0.3s ease;
+    }
+
+    .win-card.show {
+      display: flex;
+    }
+
+    .win-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .win-word {
+      font-size: 1.55rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .win-summary {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .win-bars {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .win-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* Guess Rows */
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .last-guess-wrap {
+      display: none;
+    }
+
+    .last-guess-wrap.show {
+      display: block;
+    }
+
+    .guesses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 24px;
+    }
+
+    .guess-row {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .guess-row.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+      animation: pulseRow 0.35s ease;
+    }
+
+    .guess-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 11px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+
+    .guess-fill.tier-green { background: var(--green-bg); border-right: 3px solid var(--green); }
+    .guess-fill.tier-yellow { background: var(--yellow-bg); border-right: 3px solid var(--yellow); }
+    .guess-fill.tier-red { background: var(--red-bg); border-right: 3px solid var(--red); }
+
+    .guess-word {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guess-badge {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .guess-rank {
+      position: relative;
+      z-index: 1;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.02rem;
+    }
+
+    .guess-rank.tier-green { color: var(--green); }
+    .guess-rank.tier-yellow { color: var(--yellow); }
+    .guess-rank.tier-red { color: var(--red); }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 0.92rem;
+    }
+
+    .empty-state strong {
+      color: var(--text);
+    }
+
+    .starter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 470px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-body strong {
+      color: var(--text);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .game-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.16s;
+    }
+
+    .game-item:hover, .game-item.active {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .game-item.solved {
+      border-color: var(--green);
+    }
+
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .setting-row label {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .setting-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .top-words-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .top-word-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes pulseRow {
+      0% { transform: scale(0.985); }
+      50% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <h1>KONTEKSTO</h1>
+        <span class="badge-uz">UZ</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnGames" title="O‘yin tanlash">🎮</button>
+        <button class="icon-btn" id="btnStats" title="Statistika">📊</button>
+        <button class="icon-btn" id="btnHelp" title="Qoidalar">❓</button>
+        <button class="icon-btn" id="btnSettings" title="Sozlamalar">⚙️</button>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <div class="status-group">
+        <span class="status-item">O‘yin: <strong id="gameLabel">#1</strong></span>
+        <span class="status-item">Urinish: <strong id="guessCount">0</strong></span>
+        <span class="status-item">Maslahat: <strong id="hintCount">0</strong></span>
+      </div>
+      <div class="engine-pill" id="engineStatusBtn" title="AI rejimini o‘zgartirish">
+        <span class="engine-dot" id="engineDot"></span>
+        <span id="engineText">Oflayn AI</span>
+      </div>
+    </div>
+
+    <form class="input-form" id="guessForm" autocomplete="off">
+      <div class="input-wrap">
+        <input
+          type="text"
+          id="wordInput"
+          placeholder="So‘z yozing (lotin yoki kirill)..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <span class="script-indicator" id="scriptIndicator">Kirill → Lotin</span>
+      </div>
+      <button type="submit" class="submit-btn">Tekshirish</button>
+    </form>
+
+    <div class="quick-actions">
+      <button class="action-btn" id="btnHint">💡 Maslahat</button>
+      <button class="action-btn" id="btnRandom">🎲 Tasodifiy</button>
+      <button class="action-btn danger" id="btnGiveUp">🏳️ Taslim bo‘lish</button>
+    </div>
+
+    <div class="feedback-banner" id="feedbackBanner">
+      <span id="feedbackText"></span>
+    </div>
+
+    <div class="win-card" id="winCard">
+      <div class="win-title" id="winTitle">🎉 Tabriklaymiz! Topdingiz!</div>
+      <div class="win-word" id="winSecretWord">KITOB</div>
+      <div class="win-summary" id="winSummary"></div>
+      <div class="win-bars" id="winBars"></div>
+      <div class="win-actions">
+        <button class="btn-primary" id="btnShare">📤 Natijani ulashish</button>
+        <button class="btn-secondary" id="btnTopWords">🏆 Eng yaqin 20 so‘z</button>
+        <button class="btn-secondary" id="btnNextGame">➡️ Keyingi o‘yin</button>
+      </div>
+    </div>
+
+    <div class="last-guess-wrap" id="lastGuessWrap">
+      <div class="section-label">Oxirgi urinish</div>
+      <div id="lastGuessSlot"></div>
+    </div>
+
+    <div>
+      <div class="section-label" id="listLabel" style="display:none;">Barcha urinishlar (eng yaqinidan uzoqqa)</div>
+      <div class="guesses-list" id="guessesList"></div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <strong>Yashirin o‘zbekcha so‘zni toping!</strong><br />
+      Istalgan so‘zni kiriting (lotin yoki kirill alifbosida). Sun’iy intellekt kiritgan so‘zingiz yashirin so‘zga ma’no jihatidan qanchalik yaqinligini <strong>#1</strong> dan boshlab reyting bilan ko‘rsatadi.
+      <div class="starter-chips">
+        <button type="button" class="chip" data-word="inson">inson</button>
+        <button type="button" class="chip" data-word="tabiat">tabiat</button>
+        <button type="button" class="chip" data-word="taom">taom</button>
+        <button type="button" class="chip" data-word="bilim">bilim</button>
+        <button type="button" class="chip" data-word="shahar">shahar</button>
+        <button type="button" class="chip" data-word="texnologiya">texnologiya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="modalHelp">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>❓ Qanday o‘ynaladi?</h2>
+        <button class="close-btn" data-close="modalHelp">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Maqsad:</strong> Yashirin o‘zbekcha so‘zni cheksiz urinishlar yordamida topish.</p>
+        <p>Har bir so‘z ma’no vektoriga aylantiriladi va yashirin so‘zga yaqinligi bo‘yicha tartiblanadi. Yashirin so‘zning o‘zi <strong>#1</strong> o‘rinda turadi.</p>
+        <p>
+          🟢 <strong>Yashil</strong> — juda yaqin ma’nodagi so‘zlar.<br />
+          🟡 <strong>Sariq</strong> — o‘rtacha yaqinlikdagi so‘zlar.<br />
+          🔴 <strong>Qizil</strong> — ma’nosi uzoqroq so‘zlar.
+        </p>
+        <p><strong>O‘zbek tiliga moslashtirilgan:</strong><br />
+        • <strong>Lotin va Kirill</strong> alifbolarining har ikkalasida yozish mumkin (<em>китоб</em> = <em>kitob</em>).<br />
+        • <strong>Qo‘shimchalar</strong> avtomatik ajratiladi (<em>kitoblarni</em> → <em>kitob</em>, <em>maktabimizdan</em> → <em>maktab</em>).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal-backdrop" id="modalStats">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>📊 Statistika</h2>
+        <button class="close-btn" data-close="modalStats">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="stPlayed">0</div>
+            <div class="stat-lbl">O‘ynalgan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stWon">0</div>
+            <div class="stat-lbl">Yutilgan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stAvg">0</div>
+            <div class="stat-lbl">O‘rt. urinish</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stStreak">0</div>
+            <div class="stat-lbl">Seriya</div>
+          </div>
+        </div>
+        <button class="btn-secondary" id="btnResetStats" style="margin-top:6px;">Statistikani tozalash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Games Selector Modal -->
+  <div class="modal-backdrop" id="modalGames">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🎮 O‘yin tanlash</h2>
+        <button class="close-btn" data-close="modalGames">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Kunlik yoki maxsus saralangan o‘zbekcha boshqotirmalardan birini tanlang:</p>
+        <div class="game-grid" id="gamesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Words Modal -->
+  <div class="modal-backdrop" id="modalTopWords">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🏆 Eng yaqin 20 ta so‘z</h2>
+        <button class="close-btn" data-close="modalTopWords">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="top-words-list" id="topWordsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ Sozlamalar</h2>
+        <button class="close-btn" data-close="modalSettings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <label>Mavzu (Tema)</label>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="action-btn" id="btnThemeDark">🌙 Tungi</button>
+            <button type="button" class="action-btn" id="btnThemeLight">☀️ Kunduzgi</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>AI Dvigatel rejimi</label>
+          <p style="font-size:0.8rem;">
+            <strong>Oflayn AI</strong> — internet va serversiz (APK/EXE uchun) darhol ishlaydi.<br />
+            <strong>Python Server AI</strong> — 30 000+ so‘zlik Hugging Face serveriga ulanadi.
+          </p>
+          <input
+            type="text"
+            class="setting-input"
+            id="apiUrlInput"
+            placeholder="Masalan: http://localhost:8000"
+          />
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button type="button" class="btn-primary" id="btnSaveApi">Serverga ulanish</button>
+            <button type="button" class="btn-secondary" id="btnUseOffline">Oflayn rejim</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Give Up Confirm Modal -->
+  <div class="modal-backdrop" id="modalConfirmGiveUp">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🏳️ Taslim bo‘lish</h2>
+        <button class="close-btn" data-close="modalConfirmGiveUp">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Rostdan ham taslim bo‘lib, yashirin so‘zni ko‘rmoqchimisiz? Joriy o‘yin seriyasi uziladi.</p>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button type="button" class="btn-secondary" data-close="modalConfirmGiveUp">Davom etish</button>
+          <button type="button" class="btn-primary" id="btnConfirmGiveUp" style="background:var(--red);">Ha, ko‘rsatish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. O'ZBEK TILI NLP MODULI (KIRILL -> LOTIN + QO'SHIMCHALAR STEMMERI)
+     *************************************************************************/
+    const CYRILLIC_REGEX = /[а-яёўқғҳ]/i;
+
+    function normalizeApostrophes(str) {
+      return str.replace(/[‘’`ʻʼʹ′]/g, "'");
+    }
+
+    function cyrillicToLatin(text) {
+      const lower = text.toLowerCase();
+      const vowels = new Set(["а", "е", "ё", "и", "о", "у", "ў", "э", "ю", "я"]);
+      const map = {
+        "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "ё": "yo",
+        "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l",
+        "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s",
+        "т": "t", "у": "u", "ф": "f", "х": "x", "ч": "ch", "ш": "sh",
+        "ъ": "'", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+        "ў": "o'", "қ": "q", "ғ": "g'", "ҳ": "h"
+      };
+      let result = "";
+      for (let i = 0; i < lower.length; i++) {
+        const ch = lower[i];
+        const prev = i > 0 ? lower[i - 1] : "";
+        if (ch === "е") {
+          result += (i === 0 || vowels.has(prev) || prev === "ъ" || prev === "ь") ? "ye" : "e";
+        } else if (ch === "ц") {
+          result += (i > 0 && vowels.has(prev)) ? "ts" : "s";
+        } else if (map[ch] !== undefined) {
+          result += map[ch];
+        } else {
+          result += ch;
+        }
+      }
+      return result;
+    }
+
+    function normalizeUzbekWord(raw) {
+      let w = raw.trim().toLowerCase();
+      if (CYRILLIC_REGEX.test(w)) {
+        w = cyrillicToLatin(w);
+      }
+      w = normalizeApostrophes(w);
+      w = w.replace(/[^a-z']/g, "");
+      return w;
+    }
+
+    const UZBEK_SUFFIXES = [
+      "larimizdan", "laringizdan", "larimizga", "laringizga", "larimizni", "laringizni",
+      "larimizda", "laringizda", "laridan", "lariga", "larini", "larida", "larning",
+      "imizdan", "ingizdan", "imizga", "ingizga", "imizni", "ingizni", "imizda", "ingizda",
+      "lardan", "larga", "larni", "larda", "larim", "laring", "lari",
+      "gacha", "dagi", "ning", "imiz", "ingiz", "chilik",
+      "dan", "lar", "lik", "siz", "chi", "miz", "ngiz",
+      "ni", "ga", "ka", "qa", "da", "ta", "im", "ing", "si", "li", "i"
+    ];
+
+    function stemUzbekWord(word, validSet) {
+      if (validSet.has(word)) return word;
+      let current = word;
+      for (let pass = 0; pass < 3; pass++) {
+        let matched = false;
+        for (const suf of UZBEK_SUFFIXES) {
+          if (current.length - suf.length >= 2 && current.endsWith(suf)) {
+            const candidate = current.slice(0, -suf.length);
+            if (validSet.has(candidate)) return candidate;
+            // K -> G / Q -> G' yumshashini tekshirish (masalan: kitob + i, bog' + i, qishlog' + i)
+            if (candidate.endsWith("g'")) {
+              const altQ = candidate.slice(0, -2) + "q";
+              if (validSet.has(altQ)) return altQ;
+            }
+            if (candidate.endsWith("g")) {
+              const altK = candidate.slice(0, -1) + "k";
+              if (validSet.has(altK)) return altK;
+            }
+            current = candidate;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) break;
+      }
+      return validSet.has(current) ? current : word;
+    }
+
+    /*************************************************************************
+     * 2. O'ZBEKCHA OFLAYN SEMANTIK VEKTOR BAZASI (~430 SO'Z + KONSEPT GRAFI)
+     * Har bir so'z ko'p o'lchovli semantik tushunchalar vektoriga ega.
+     * Ota-tushunchalar (PARENT_CONCEPTS) avtomatik ma'no bog'liqligini yaratadi.
+     *************************************************************************/
+    const PARENT_CONCEPTS = {
+      kitoblar: ["talim", "til", "madaniyat", "qogoz"],
+      maktab: ["talim", "bino", "bilim"],
+      fan: ["talim", "bilim", "texno"],
+      ovqat_milliy: ["oziq", "oshxona", "madaniyat"],
+      meva: ["oziq", "osimlik", "tabiat"],
+      sabzavot: ["oziq", "osimlik", "oshxona"],
+      ichimlik: ["oziq", "suv", "oshxona"],
+      oshxona: ["oziq", "uy"],
+      osmon: ["tabiat", "energiya", "iqlim"],
+      iqlim: ["tabiat", "vaqt"],
+      tog: ["tabiat", "geografiya"],
+      osimlik: ["tabiat", "hayot"],
+      suv: ["tabiat", "geografiya"],
+      kompyuter: ["texno", "axborot", "ish"],
+      tarmoq: ["texno", "axborot", "muloqot"],
+      elektronika: ["texno", "energiya"],
+      futbol: ["sport", "oyin", "jamoa"],
+      sport: ["harakat", "sogliq", "oyin"],
+      musiqa: ["sanat", "tovush", "madaniyat"],
+      kino_teatr: ["sanat", "madaniyat", "axborot"],
+      tasviriy: ["sanat", "madaniyat"],
+      shahar: ["geografiya", "bino", "jamiyat"],
+      transport: ["shahar", "harakat", "sayohat", "texno"],
+      bino: ["shahar", "uy"],
+      oila: ["inson", "uy", "tuygu"],
+      tana: ["inson", "sogliq", "hayot"],
+      sogliq: ["inson", "hayot"],
+      mebel: ["uy", "buyum"],
+      kiyim: ["buyum", "inson", "mato"],
+      kasb: ["ish", "inson", "jamiyat"],
+      iqtisod: ["ish", "jamiyat"],
+      hayvon: ["tabiat", "hayot"],
+      qush: ["hayvon", "osmon"],
+      baliq_dengiz: ["hayvon", "suv"],
+      vaqt: ["hayot", "tarix"],
+      tuygu: ["inson", "fikr"],
+      koinot: ["osmon", "fan", "texno", "tabiat"],
+      huquq: ["jamiyat", "ish", "kitoblar"],
+      tibbiyot: ["sogliq", "fan", "tana", "kasb"],
+      hunarmand: ["sanat", "madaniyat", "ish", "buyum"],
+      qishloq_xojalik: ["osimlik", "tabiat", "oziq", "ish"],
+      qurilish: ["bino", "ish", "buyum", "shahar"],
+      biznes: ["iqtisod", "ish", "jamiyat", "shahar"],
+      metall: ["tabiat", "buyum", "iqtisod", "qurilish"],
+      sifat_holat: ["fikr", "tuygu", "hayot"]
+    };
+
+    const RAW_LEXICON = {
+      // --- TA'LIM, KITOB, TIL, ILM-FAN ---
+      "kitob": "kitoblar:10,qogoz:8,bilim:8,talim:8,til:6,mutolaa:9",
+      "mutolaa": "kitoblar:9,mutolaa:10,bilim:8,talim:7,fikr:6",
+      "kutubxona": "kitoblar:9,bino:7,talim:8,bilim:8,mutolaa:8",
+      "sahifa": "kitoblar:9,qogoz:10,yozuv:7,til:5",
+      "muallif": "kitoblar:9,sanat:6,til:7,kasb:6,yozuv:9",
+      "yozuvchi": "kitoblar:9,sanat:7,til:8,kasb:7,yozuv:10",
+      "shoir": "kitoblar:8,sanat:9,til:8,tuygu:7,yozuv:8",
+      "roman": "kitoblar:9,sanat:7,til:7,mutolaa:8,yozuv:8",
+      "hikoya": "kitoblar:8,sanat:7,til:8,mutolaa:7,yozuv:8",
+      "ertak": "kitoblar:8,sanat:7,oila:5,mutolaa:7,til:7",
+      "she'r": "kitoblar:8,sanat:9,musiqa:5,til:8,tuygu:7",
+      "lug'at": "kitoblar:9,til:10,talim:8,bilim:8,axborot:6",
+      "daftar": "kitoblar:8,qogoz:10,maktab:9,yozuv:9,talim:8",
+      "qog'oz": "qogoz:10,kitoblar:8,yozuv:8,buyum:6,osimlik:3",
+      "qalam": "yozuv:10,maktab:9,tasviriy:7,buyum:6,qogoz:7",
+      "ruchka": "yozuv:10,maktab:9,talim:7,buyum:6,qogoz:7",
+      "gazeta": "kitoblar:7,qogoz:8,axborot:9,til:7,jamiyat:6",
+      "jurnal": "kitoblar:8,qogoz:8,axborot:8,sanat:5,mutolaa:7",
+      "maqola": "kitoblar:7,yozuv:9,axborot:8,til:8,fan:6",
+      "matn": "yozuv:9,til:10,kitoblar:8,axborot:7,kompyuter:4",
+      "harf": "til:10,yozuv:9,maktab:7,kitoblar:7",
+      "so'z": "til:10,muloqot:9,yozuv:8,kitoblar:7,fikr:6",
+      "til": "til:10,muloqot:9,madaniyat:7,tana:4,bilim:6",
+      "tarjima": "til:10,muloqot:8,kitoblar:7,bilim:7,sayohat:4",
+      "bilim": "bilim:10,talim:9,fan:9,kitoblar:8,fikr:8",
+      "ilm": "bilim:10,fan:10,talim:9,kitoblar:8,fikr:7",
+      "maktab": "maktab:10,talim:10,bino:7,bilim:8,oila:4",
+      "sinf": "maktab:10,talim:9,bino:5,jamoa:6",
+      "dars": "maktab:10,talim:10,bilim:8,vaqt:5",
+      "ustoz": "maktab:9,talim:10,kasb:8,bilim:9,inson:6",
+      "o'qituvchi": "maktab:10,talim:10,kasb:9,bilim:9,inson:6",
+      "o'quvchi": "maktab:10,talim:9,inson:7,bilim:7,oila:4",
+      "talaba": "talim:10,maktab:7,bilim:8,inson:7,fan:6",
+      "universitet": "talim:10,bino:7,fan:8,bilim:9,shahar:5",
+      "imtihon": "talim:9,maktab:9,bilim:8,ish:4",
+      "baho": "maktab:9,talim:8,iqtisod:4,bilim:6",
+      "doska": "maktab:9,buyum:6,yozuv:7,talim:8",
+      "parta": "maktab:9,mebel:8,talim:7",
+      "sumka": "maktab:7,buyum:9,kiyim:6,sayohat:6",
+      "diplom": "talim:9,qogoz:7,bilim:8,ish:6",
+      "fan": "fan:10,bilim:10,talim:9,texno:5",
+      "olim": "fan:10,bilim:10,kasb:8,kitoblar:7,fikr:8",
+      "matematika": "fan:10,maktab:9,bilim:9,kompyuter:6,fikr:7",
+      "fizika": "fan:10,energiya:8,maktab:8,texno:7,tabiat:5",
+      "kimyo": "fan:10,maktab:8,sogliq:5,energiya:5",
+      "biologiya": "fan:10,hayot:9,tabiat:8,osimlik:7,hayvon:7",
+      "tarix": "tarix:10,fan:8,kitoblar:8,vaqt:9,madaniyat:7",
+      "adabiyot": "kitoblar:9,sanat:8,fan:7,til:9,maktab:8",
+      "geografiya": "geografiya:10,fan:8,maktab:8,tabiat:7,sayohat:7",
+      "tajriba": "fan:9,bilim:8,ish:7,vaqt:5",
+      "kashfiyot": "fan:10,texno:8,bilim:9,fikr:8",
+      "bosmaxona": "kitoblar:9,qogoz:9,texno:6,bino:6",
+
+      // --- OZIQ-OVQAT, OSHXONA, MEVA-SABZAVOT ---
+      "osh": "ovqat_milliy:10,oziq:9,oshxona:8,guruch:10,issiq_taom:10,bayram:6",
+      "palov": "ovqat_milliy:10,oziq:9,oshxona:8,guruch:10,issiq_taom:10,bayram:6",
+      "taom": "oziq:10,oshxona:9,issiq_taom:9,ovqat_milliy:7",
+      "ovqat": "oziq:10,oshxona:9,issiq_taom:8,hayot:5",
+      "somsa": "ovqat_milliy:10,oziq:9,oshxona:8,non_xamir:9,issiq_taom:8",
+      "manti": "ovqat_milliy:10,oziq:9,oshxona:8,non_xamir:9,issiq_taom:9",
+      "lag'mon": "ovqat_milliy:10,oziq:9,oshxona:8,non_xamir:8,issiq_taom:9",
+      "shashlik": "ovqat_milliy:9,oziq:9,gosht:10,issiq_taom:9,energiya:4",
+      "sho'rva": "ovqat_milliy:9,oziq:9,oshxona:8,issiq_taom:10,suv:5",
+      "non": "non_xamir:10,oziq:10,ovqat_milliy:8,oshxona:7,hayot:5",
+      "patir": "non_xamir:10,ovqat_milliy:9,oziq:9,bayram:5",
+      "guruch": "guruch:10,ovqat_milliy:9,oziq:9,osimlik:6,oshxona:7",
+      "sabzi": "sabzavot:10,ovqat_milliy:8,oziq:9,oshxona:7,guruch:6",
+      "piyoz": "sabzavot:10,ovqat_milliy:8,oziq:8,oshxona:8",
+      "go'sht": "gosht:10,oziq:9,ovqat_milliy:8,oshxona:8,hayvon:5",
+      "yog'": "oziq:9,oshxona:9,ovqat_milliy:7,issiq_taom:7",
+      "tuz": "oziq:8,oshxona:9,ovqat_milliy:6,tabiat:4",
+      "zira": "ovqat_milliy:9,oshxona:8,oziq:7,osimlik:5,guruch:7",
+      "sarimsoq": "sabzavot:9,oziq:8,oshxona:8,sogliq:5",
+      "pomidor": "sabzavot:10,oziq:9,osimlik:6,oshxona:7",
+      "bodring": "sabzavot:10,oziq:9,osimlik:6,suv:4",
+      "kartoshka": "sabzavot:10,oziq:9,oshxona:8,issiq_taom:7",
+      "karam": "sabzavot:10,oziq:8,osimlik:6",
+      "qovoq": "sabzavot:10,oziq:8,osimlik:6,ovqat_milliy:6",
+      "qalampir": "sabzavot:9,oziq:8,oshxona:8,issiq_taom:6",
+      "olma": "meva:10,oziq:9,osimlik:8,sogliq:6",
+      "anor": "meva:10,oziq:9,osimlik:7,madaniyat:4",
+      "uzum": "meva:10,oziq:9,osimlik:8,ichimlik:4",
+      "shaftoli": "meva:10,oziq:9,osimlik:7",
+      "o'rik": "meva:10,oziq:9,osimlik:8",
+      "gilos": "meva:10,oziq:9,osimlik:7",
+      "qovun": "meva:10,oziq:9,osimlik:7,iqlim:4",
+      "tarvuz": "meva:10,oziq:9,suv:6,osimlik:7",
+      "banan": "meva:10,oziq:9,osimlik:6",
+      "limon": "meva:10,oziq:8,ichimlik:6,sogliq:6",
+      "qulupnay": "meva:10,oziq:9,osimlik:7",
+      "yong'oq": "meva:8,oziq:9,osimlik:7,sogliq:6",
+      "asal": "oziq:10,sogliq:7,hayvon:5,meva:5",
+      "shakar": "oziq:9,oshxona:8,ichimlik:6",
+      "sut": "ichimlik:9,oziq:9,hayvon:6,sogliq:7",
+      "qatiq": "oziq:9,ichimlik:7,ovqat_milliy:6,sogliq:6",
+      "pishloq": "oziq:9,oshxona:7,hayvon:4",
+      "tuxum": "oziq:9,oshxona:8,qush:6,hayot:5",
+      "choy": "ichimlik:10,ovqat_milliy:8,oshxona:8,suv:6,osimlik:5",
+      "qahva": "ichimlik:10,oziq:8,oshxona:7,ish:4",
+      "sharbat": "ichimlik:10,meva:9,oziq:8,suv:6",
+      "oshxona": "oshxona:10,uy:8,oziq:9,bino:5",
+      "qozon": "oshxona:10,ovqat_milliy:9,buyum:7,issiq_taom:9,guruch:7",
+      "kapkir": "oshxona:10,ovqat_milliy:9,buyum:7,guruch:7",
+      "pichoq": "oshxona:9,buyum:9,gosht:6,sabzavot:5",
+      "likopcha": "oshxona:10,buyum:8,oziq:7",
+      "kosa": "oshxona:10,ovqat_milliy:7,buyum:8,issiq_taom:7",
+      "piyola": "oshxona:10,ichimlik:9,ovqat_milliy:8,buyum:8",
+      "choynak": "oshxona:10,ichimlik:9,ovqat_milliy:8,buyum:8",
+      "qoshiq": "oshxona:10,buyum:8,oziq:7",
+      "dasturxon": "oshxona:9,ovqat_milliy:9,oila:7,oziq:8,mato:5",
+      "oshpaz": "oshxona:10,ovqat_milliy:9,kasb:9,oziq:9,issiq_taom:8",
+      "choyxona": "ovqat_milliy:10,bino:7,oshxona:8,ichimlik:8,jamiyat:7",
+      "restoran": "oshxona:9,bino:8,oziq:9,shahar:7,ish:5",
+      "bozor": "iqtisod:9,oziq:8,shahar:8,jamiyat:8,meva:6",
+      "do'kon": "iqtisod:9,bino:8,shahar:8,oziq:7,buyum:7",
+      "nonushta": "oziq:9,vaqt:7,oshxona:8,oila:6",
+      "tushlik": "oziq:9,vaqt:7,oshxona:8,issiq_taom:7",
+
+      // --- TABIAT, QUYOSH, OSMON, SUV, TOG', O'SIMLIK ---
+      "quyosh": "osmon:10,energiya:10,iqlim:9,tabiat:9,nur:10,vaqt:6",
+      "nur": "nur:10,energiya:10,osmon:9,tabiat:7",
+      "yorug'lik": "nur:10,energiya:10,osmon:8,elektronika:5",
+      "issiq": "energiya:9,iqlim:10,osmon:8,issiq_taom:4",
+      "harorat": "energiya:9,iqlim:9,fan:7,sogliq:6,osmon:7",
+      "soya": "nur:8,osmon:7,iqlim:7,osimlik:6,tabiat:7",
+      "oy": "osmon:10,vaqt:9,tabiat:8,nur:7",
+      "yulduz": "osmon:10,nur:8,tabiat:8,sanat:4",
+      "osmon": "osmon:10,tabiat:9,iqlim:9,qush:6,geografiya:5",
+      "bulut": "osmon:10,iqlim:10,suv:7,tabiat:8",
+      "yomg'ir": "iqlim:10,suv:9,osmon:9,tabiat:9",
+      "qor": "iqlim:10,suv:8,osmon:8,tabiat:9,tog:7",
+      "shamol": "iqlim:10,tabiat:9,energiya:7,osmon:8",
+      "bo'ron": "iqlim:10,tabiat:8,osmon:8,energiya:7",
+      "chaqmoq": "iqlim:9,energiya:10,osmon:9,nur:8",
+      "kamalak": "osmon:9,iqlim:9,nur:8,tabiat:8,suv:6",
+      "tuman": "iqlim:9,suv:7,osmon:7,tabiat:8,tog:6",
+      "havo": "iqlim:9,tabiat:9,osmon:8,hayot:8,sogliq:6",
+      "iqlim": "iqlim:10,tabiat:9,geografiya:8,vaqt:6",
+      "tong": "vaqt:10,osmon:9,nur:9,iqlim:6",
+      "kun": "vaqt:10,osmon:8,nur:8",
+      "tun": "vaqt:10,osmon:9,tabiat:6",
+      "bahor": "vaqt:9,iqlim:9,tabiat:9,osimlik:8,bayram:6",
+      "yoz": "vaqt:9,iqlim:10,osmon:8,energiya:7,suv:6",
+      "kuz": "vaqt:9,iqlim:9,tabiat:8,osimlik:7,meva:6",
+      "qish": "vaqt:9,iqlim:10,tabiat:8,tog:6",
+      "tabiat": "tabiat:10,osimlik:8,hayvon:8,geografiya:8,hayot:8",
+      "yer": "tabiat:10,geografiya:10,osimlik:7,osmon:5",
+      "tuproq": "tabiat:9,osimlik:9,geografiya:8,oshxona:2",
+      "tosh": "tog:9,tabiat:8,geografiya:8,bino:6",
+      "qoya": "tog:10,tabiat:9,geografiya:9",
+      "qum": "geografiya:9,tabiat:8,suv:5,bino:5",
+      "tog'": "tog:10,tabiat:10,geografiya:10,iqlim:6,sayohat:7",
+      "cho'qqi": "tog:10,geografiya:9,tabiat:9,osmon:6",
+      "vodiy": "tog:8,geografiya:10,tabiat:9,suv:6,osimlik:7",
+      "cho'l": "geografiya:10,tabiat:8,iqlim:8,energiya:6",
+      "o'rmon": "osimlik:10,tabiat:10,hayvon:8,tog:7",
+      "bog'": "osimlik:10,meva:9,tabiat:8,uy:6,shahar:5",
+      "dala": "osimlik:9,tabiat:9,geografiya:8,ish:5",
+      "daraxt": "osimlik:10,tabiat:10,meva:6,bino:3",
+      "barg": "osimlik:10,tabiat:9,hayot:6",
+      "ildiz": "osimlik:10,tabiat:8,hayot:6",
+      "gul": "osimlik:10,tabiat:9,sanat:5,tuygu:6",
+      "atirgul": "osimlik:10,tuygu:7,tabiat:8,sanat:5",
+      "lola": "osimlik:10,tabiat:9,tog:6,vaqt:5",
+      "chinor": "osimlik:10,tabiat:9,madaniyat:5,shahar:4",
+      "archa": "osimlik:10,tog:9,tabiat:9,bayram:4",
+      "o't": "osimlik:10,tabiat:9,hayvon:6,sport:4",
+      "suv": "suv:10,tabiat:10,hayot:9,ichimlik:9,geografiya:7",
+      "daryo": "suv:10,geografiya:10,tabiat:9,tog:6",
+      "ko'l": "suv:10,geografiya:9,tabiat:9,tog:6",
+      "dengiz": "suv:10,geografiya:10,tabiat:9,sayohat:8,baliq_dengiz:8",
+      "okean": "suv:10,geografiya:10,tabiat:9,baliq_dengiz:8",
+      "buloq": "suv:10,tog:9,tabiat:9,ichimlik:7",
+      "sharshara": "suv:10,tog:10,tabiat:9,sayohat:7",
+      "ariq": "suv:9,osimlik:7,shahar:6,tabiat:7",
+      "to'lqin": "suv:10,energiya:7,tabiat:8,fan:5",
+      "muz": "suv:10,iqlim:9,tabiat:8,ichimlik:5",
+      "bug'": "suv:9,energiya:8,iqlim:7,oshxona:6",
+      "tomchi": "suv:10,iqlim:8,tabiat:7",
+      "sohil": "suv:9,geografiya:9,sayohat:8,tabiat:8",
+      "orol": "geografiya:10,suv:9,tabiat:8,sayohat:7",
+      "quduq": "suv:9,bino:5,tabiat:7,uy:5",
+      "ko'prik": "bino:8,shahar:8,suv:7,transport:8",
+      "kema": "transport:9,suv:10,sayohat:8,geografiya:6",
+      "qayiq": "transport:8,suv:10,sport:5,sayohat:6",
+      "baliq": "baliq_dengiz:10,suv:9,hayvon:9,oziq:7",
+
+      // --- TEXNOLOGIYA, KOMPYUTER, ELEKTRONIKA ---
+      "kompyuter": "kompyuter:10,texno:10,elektronika:9,axborot:9,ish:7",
+      "noutbuk": "kompyuter:10,texno:10,elektronika:9,ish:7,sayohat:4",
+      "telefon": "kompyuter:8,texno:10,elektronika:9,muloqot:10,tarmoq:8",
+      "smartfon": "kompyuter:9,texno:10,elektronika:9,muloqot:10,tarmoq:9",
+      "planshet": "kompyuter:9,texno:9,elektronika:9,axborot:7",
+      "ekran": "kompyuter:9,elektronika:9,texno:9,kino_teatr:6",
+      "monitor": "kompyuter:10,elektronika:9,texno:9",
+      "klaviatura": "kompyuter:10,texno:9,yozuv:8,elektronika:8",
+      "sichqoncha": "kompyuter:9,texno:8,elektronika:7,hayvon:3",
+      "protsessor": "kompyuter:10,elektronika:10,texno:10,fan:6",
+      "xotira": "kompyuter:8,fikr:9,tana:5,axborot:8,vaqt:5",
+      "dastur": "kompyuter:10,texno:10,axborot:9,ish:6,fan:6",
+      "ilova": "kompyuter:10,tarmoq:9,texno:10,muloqot:6",
+      "kod": "kompyuter:10,texno:10,til:7,fan:7,axborot:8",
+      "dasturchi": "kompyuter:10,kasb:10,texno:10,ish:8,fan:6",
+      "internet": "tarmoq:10,kompyuter:9,axborot:10,muloqot:9,texno:10",
+      "sayt": "tarmoq:10,kompyuter:9,axborot:9,texno:9",
+      "tarmoq": "tarmoq:10,kompyuter:9,muloqot:8,texno:9",
+      "server": "tarmoq:10,kompyuter:10,texno:10,axborot:9",
+      "fayl": "kompyuter:10,axborot:9,qogoz:5,ish:6",
+      "parol": "kompyuter:9,tarmoq:9,axborot:8,buyum:3",
+      "xabar": "muloqot:10,tarmoq:8,axborot:9,til:7",
+      "robot": "texno:10,kompyuter:9,elektronika:9,fan:8,harakat:6",
+      "algoritm": "kompyuter:10,fan:9,texno:9,fikr:7",
+      "texnologiya": "texno:10,kompyuter:9,fan:9,elektronika:9,ish:6",
+      "kamera": "elektronika:9,texno:9,tasviriy:8,kino_teatr:8",
+      "mikrofon": "elektronika:9,tovush:9,musiqa:8,muloqot:7",
+      "quloqchin": "elektronika:9,tovush:9,musiqa:9,kompyuter:7",
+      "batareya": "elektronika:10,energiya:10,texno:9",
+      "elektr": "energiya:10,elektronika:10,texno:9,shahar:5",
+      "tok": "energiya:10,elektronika:9,fan:6",
+      "televizor": "elektronika:9,kino_teatr:8,axborot:8,uy:7",
+      "radio": "elektronika:8,tovush:9,axborot:8,musiqa:7",
+      "video": "kino_teatr:9,tarmoq:8,kompyuter:8,axborot:8",
+      "rasm": "tasviriy:10,kino_teatr:7,kompyuter:6,sanat:8",
+      "o'yin": "oyin:10,sport:8,kompyuter:7,jamoa:6,tuygu:5",
+
+      // --- SPORT VA HARAKAT ---
+      "futbol": "futbol:10,sport:10,oyin:9,jamoa:9,harakat:8",
+      "to'p": "futbol:10,sport:9,oyin:9,buyum:6",
+      "darvoza": "futbol:10,sport:8,bino:5,uy:4",
+      "darvozabon": "futbol:10,sport:9,jamoa:8,inson:6",
+      "stadion": "futbol:10,sport:10,bino:8,shahar:7,jamoa:7",
+      "maydon": "futbol:9,sport:8,shahar:8,geografiya:6",
+      "jamoa": "jamoa:10,futbol:9,sport:9,jamiyat:7,ish:6",
+      "o'yinchi": "futbol:9,sport:10,oyin:9,jamoa:8,inson:6",
+      "murabbiy": "sport:10,futbol:9,kasb:8,jamoa:8,talim:6",
+      "hakam": "futbol:9,sport:9,jamiyat:6,kasb:6",
+      "gol": "futbol:10,sport:9,oyin:8,tuygu:5",
+      "chempion": "sport:10,futbol:8,oyin:8,tuygu:6",
+      "kubok": "sport:10,futbol:9,oyin:7,buyum:5",
+      "medal": "sport:10,buyum:6,tarix:4,tuygu:5",
+      "musobaqa": "sport:10,futbol:8,oyin:9,jamoa:7",
+      "g'alaba": "sport:9,futbol:8,tuygu:8,oyin:7,tarix:5",
+      "mashq": "sport:10,harakat:9,sogliq:8,talim:5",
+      "yugurish": "sport:10,harakat:10,sogliq:8,futbol:7",
+      "suzish": "sport:10,suv:9,harakat:9,sogliq:8",
+      "kurash": "sport:10,madaniyat:7,harakat:9,sogliq:6",
+      "boks": "sport:10,harakat:9,jamoa:3",
+      "shaxmat": "oyin:10,sport:8,fikr:10,bilim:7",
+      "tennis": "sport:10,oyin:9,harakat:8",
+      "basketbol": "sport:10,oyin:9,jamoa:9,harakat:8",
+      "voleybol": "sport:10,oyin:9,jamoa:9,harakat:8",
+      "velosiped": "transport:8,sport:9,harakat:9,sogliq:7",
+      "sport": "sport:10,harakat:9,sogliq:9,oyin:8,jamoa:7",
+      "kuch": "sport:8,energiya:9,sogliq:7,harakat:7",
+      "tezlik": "harakat:10,sport:8,transport:8,fan:6",
+      "harakat": "harakat:10,sport:8,transport:7,hayot:7",
+
+      // --- SAN'AT, MUSIQA, MADANIYAT ---
+      "musiqa": "musiqa:10,sanat:10,tovush:10,madaniyat:8,tuygu:8",
+      "qo'shiq": "musiqa:10,tovush:10,sanat:9,til:7,tuygu:8",
+      "kuy": "musiqa:10,tovush:10,sanat:9,tuygu:8",
+      "ohang": "musiqa:10,tovush:10,sanat:8,tuygu:7",
+      "ritm": "musiqa:10,tovush:8,harakat:7,sanat:8",
+      "ovoz": "tovush:10,musiqa:9,muloqot:8,tana:6",
+      "xonanda": "musiqa:10,tovush:9,sanat:9,kasb:8,inson:6",
+      "sozanda": "musiqa:10,sanat:9,kasb:8,madaniyat:7",
+      "bastakor": "musiqa:10,sanat:10,kasb:8,fikr:6",
+      "dutor": "musiqa:10,madaniyat:9,sanat:9,buyum:6",
+      "rubob": "musiqa:10,madaniyat:9,sanat:9,buyum:6",
+      "doira": "musiqa:10,madaniyat:9,sanat:8,bayram:6",
+      "nay": "musiqa:10,madaniyat:8,tovush:9,sanat:8",
+      "gitara": "musiqa:10,sanat:9,tovush:9,buyum:6",
+      "pianino": "musiqa:10,sanat:9,tovush:9,buyum:6",
+      "skripka": "musiqa:10,sanat:9,tovush:9,buyum:6",
+      "konsert": "musiqa:10,sanat:9,bino:6,jamiyat:7,bayram:6",
+      "sahna": "kino_teatr:10,musiqa:8,sanat:9,bino:6",
+      "teatr": "kino_teatr:10,sanat:10,bino:8,madaniyat:9,shahar:6",
+      "kino": "kino_teatr:10,sanat:9,axborot:7,shahar:5",
+      "film": "kino_teatr:10,sanat:9,axborot:7,musiqa:5",
+      "aktyor": "kino_teatr:10,sanat:9,kasb:8,inson:6",
+      "rejissyor": "kino_teatr:10,sanat:9,kasb:8,fikr:6",
+      "raqs": "sanat:10,musiqa:9,harakat:9,madaniyat:8,bayram:7",
+      "rassom": "tasviriy:10,sanat:10,kasb:8,inson:6",
+      "surat": "tasviriy:10,sanat:9,kino_teatr:6,buyum:5",
+      "bo'yoq": "tasviriy:10,sanat:8,buyum:7,bino:4",
+      "haykal": "tasviriy:10,sanat:9,tarix:7,shahar:6",
+      "muzey": "tarix:9,sanat:9,bino:8,madaniyat:10,shahar:7",
+      "san'at": "sanat:10,madaniyat:9,musiqa:8,tasviriy:8,tuygu:7",
+      "madaniyat": "madaniyat:10,sanat:9,tarix:8,jamiyat:8,til:6",
+      "bayram": "bayram:10,madaniyat:9,tuygu:8,oila:7,vaqt:6",
+      "to'y": "bayram:10,oila:9,madaniyat:9,ovqat_milliy:7,musiqa:7",
+      "navro'z": "bayram:10,madaniyat:10,vaqt:8,tabiat:7,ovqat_milliy:7",
+      "ilhom": "sanat:9,tuygu:9,fikr:8,musiqa:7",
+
+      // --- SHAHAR, BINO, TRANSPORT, SAYOHAT ---
+      "shahar": "shahar:10,bino:9,jamiyat:9,geografiya:8,transport:8",
+      "poytaxt": "shahar:10,jamiyat:9,geografiya:9,bino:8,tarix:6",
+      "toshkent": "shahar:10,geografiya:9,madaniyat:8,jamiyat:8,transport:7",
+      "samarqand": "shahar:10,tarix:10,madaniyat:10,geografiya:9,sayohat:9",
+      "buxoro": "shahar:10,tarix:10,madaniyat:10,geografiya:9,sayohat:9",
+      "xiva": "shahar:10,tarix:10,madaniyat:10,geografiya:8,sayohat:9",
+      "qishloq": "geografiya:9,tabiat:8,uy:8,jamiyat:7,osimlik:7",
+      "mahalla": "shahar:8,jamiyat:10,uy:9,oila:8,madaniyat:7",
+      "ko'cha": "shahar:10,transport:8,bino:7,geografiya:6",
+      "xiyobon": "shahar:9,osimlik:8,tabiat:7,bino:5",
+      "bino": "bino:10,shahar:9,uy:7,ish:5",
+      "uy": "uy:10,bino:9,oila:9,mebel:7,shahar:5",
+      "hovli": "uy:10,bino:8,oila:8,osimlik:6",
+      "xona": "uy:10,bino:9,mebel:8",
+      "devor": "bino:10,uy:8,shahar:5",
+      "tom": "bino:10,uy:8,iqlim:4",
+      "eshik": "bino:9,uy:9,buyum:7",
+      "deraza": "bino:9,uy:9,nur:6,buyum:6",
+      "zinapoya": "bino:9,uy:7,harakat:5",
+      "masjid": "bino:9,madaniyat:9,tarix:8,jamiyat:8",
+      "minora": "bino:9,tarix:9,madaniyat:9,shahar:7",
+      "qal'a": "bino:9,tarix:10,geografiya:7,madaniyat:8",
+      "saroy": "bino:10,tarix:9,madaniyat:8,shahar:7",
+      "mehmonxona": "bino:9,sayohat:10,shahar:8,uy:6",
+      "kasalxona": "sogliq:10,bino:9,shahar:7,ish:6",
+      "dorixona": "sogliq:10,bino:8,iqtisod:6,shahar:6",
+      "bank": "iqtisod:10,bino:8,shahar:8,ish:7",
+      "ofis": "ish:10,bino:9,shahar:8,kompyuter:7",
+      "zavod": "ish:9,bino:9,texno:8,iqtisod:8,shahar:6",
+      "bekat": "transport:10,shahar:9,bino:6,sayohat:6",
+      "vokzal": "transport:10,shahar:9,bino:8,sayohat:9",
+      "aeroport": "transport:10,sayohat:10,bino:9,osmon:7,shahar:7",
+      "yo'l": "transport:10,shahar:8,geografiya:8,sayohat:9,harakat:7",
+      "svetofor": "transport:10,shahar:9,elektronika:7,nur:6",
+      "mashina": "transport:10,texno:8,shahar:8,harakat:9",
+      "avtomobil": "transport:10,texno:9,shahar:8,harakat:9",
+      "avtobus": "transport:10,shahar:9,jamiyat:7,sayohat:7",
+      "metro": "transport:10,shahar:10,bino:6,elektronika:6",
+      "poyezd": "transport:10,sayohat:9,texno:8,harakat:9",
+      "samolyot": "transport:10,osmon:9,sayohat:10,texno:9,harakat:9",
+      "taksi": "transport:10,shahar:9,ish:6,sayohat:6",
+      "traktor": "transport:8,texno:8,osimlik:7,ish:7",
+      "rul": "transport:10,buyum:7,texno:7",
+      "g'ildirak": "transport:10,harakat:8,texno:7,buyum:7",
+      "motor": "transport:9,texno:10,energiya:9",
+      "benzin": "transport:9,energiya:10,iqtisod:6",
+      "haydovchi": "transport:10,kasb:9,inson:6,shahar:6",
+      "yo'lovchi": "transport:9,sayohat:9,inson:7,shahar:6",
+      "chipta": "sayohat:9,transport:9,qogoz:7,iqtisod:6,kino_teatr:6",
+      "pasport": "sayohat:9,jamiyat:8,qogoz:8,inson:6",
+      "sayohat": "sayohat:10,geografiya:9,transport:9,tuygu:6,vaqt:5",
+      "xarita": "geografiya:10,sayohat:9,qogoz:7,axborot:8,shahar:6",
+      "vatan": "geografiya:9,jamiyat:10,tarix:8,tuygu:8,madaniyat:8",
+      "davlat": "jamiyat:10,geografiya:9,tarix:8,iqtisod:8,shahar:6",
+
+      // --- OILA, INSON, TANA, SALOMATLIK, UY, KIYIM ---
+      "oila": "oila:10,inson:9,uy:9,tuygu:9,jamiyat:7",
+      "ona": "oila:10,inson:9,tuygu:10,uy:8,hayot:8",
+      "ota": "oila:10,inson:9,tuygu:9,uy:8,ish:5",
+      "bola": "oila:10,inson:9,hayot:8,maktab:6,oyin:6",
+      "farzand": "oila:10,inson:9,tuygu:9,hayot:8",
+      "aka": "oila:10,inson:8,tuygu:7",
+      "uka": "oila:10,inson:8,tuygu:7",
+      "opa": "oila:10,inson:8,tuygu:7",
+      "singil": "oila:10,inson:8,tuygu:7",
+      "buva": "oila:10,inson:8,vaqt:7,tarix:6",
+      "buvi": "oila:10,inson:8,vaqt:7,oziq:5",
+      "do'st": "inson:9,tuygu:9,jamiyat:8,muloqot:8,jamoa:7",
+      "qo'shni": "jamiyat:9,uy:8,shahar:6,oila:6",
+      "mehmon": "oila:8,madaniyat:9,uy:8,bayram:7,oziq:6",
+      "inson": "inson:10,hayot:9,jamiyat:8,tana:8,fikr:8",
+      "odam": "inson:10,jamiyat:8,hayot:8,tana:7",
+      "bosh": "tana:10,inson:8,fikr:7",
+      "ko'z": "tana:10,inson:8,nur:6,tuygu:5",
+      "quloq": "tana:10,tovush:9,inson:7",
+      "og'iz": "tana:10,til:7,oziq:6,inson:7",
+      "qo'l": "tana:10,harakat:7,ish:6,inson:8",
+      "oyoq": "tana:10,harakat:9,sport:7,inson:7",
+      "yurak": "tana:10,sogliq:9,tuygu:9,hayot:9",
+      "qon": "tana:10,sogliq:9,hayot:9",
+      "miya": "tana:10,fikr:10,bilim:8,sogliq:8",
+      "sog'liq": "sogliq:10,hayot:9,sport:7,tana:8,oziq:6",
+      "dori": "sogliq:10,fan:6,buyum:6",
+      "shifokor": "sogliq:10,kasb:10,inson:7,bilim:8",
+      "hamshira": "sogliq:10,kasb:9,inson:7",
+      "bemor": "sogliq:10,inson:8,tana:7",
+      "stol": "mebel:10,uy:9,buyum:8,oshxona:6,ofis:5",
+      "stul": "mebel:10,uy:9,buyum:8",
+      "divan": "mebel:10,uy:9,buyum:8",
+      "krovat": "mebel:10,uy:9,buyum:8",
+      "shkaf": "mebel:10,uy:9,kiyim:6,buyum:8",
+      "gilam": "uy:9,mato:9,madaniyat:7,mebel:7,buyum:8",
+      "parda": "uy:9,mato:9,buyum:7",
+      "ko'rpa": "uy:9,mato:9,oila:6,madaniyat:6",
+      "yostiq": "uy:9,mato:8,buyum:7",
+      "oyna": "uy:8,buyum:9,nur:7,bino:6",
+      "soat": "vaqt:10,buyum:9,texno:6,uy:5",
+      "kalit": "uy:8,buyum:10,bino:7",
+      "chiroq": "nur:10,elektronika:8,uy:8,energiya:8",
+      "olov": "energiya:10,nur:9,oshxona:7,tabiat:7",
+      "sovutkich": "elektronika:9,oshxona:9,uy:9,oziq:8",
+      "sovun": "sogliq:8,suv:7,uy:8,buyum:8",
+      "kiyim": "kiyim:10,mato:9,buyum:8,inson:7",
+      "ko'ylak": "kiyim:10,mato:9,buyum:7",
+      "shim": "kiyim:10,mato:9,buyum:7",
+      "palto": "kiyim:10,mato:8,iqlim:6",
+      "do'ppi": "kiyim:10,madaniyat:10,mato:8,tarix:6",
+      "ro'mol": "kiyim:10,mato:9,madaniyat:7",
+      "poyabzal": "kiyim:10,buyum:8,harakat:5",
+      "tufli": "kiyim:10,buyum:8",
+      "mato": "mato:10,kiyim:9,buyum:8,ish:5",
+      "paxta": "mato:10,osimlik:9,iqtisod:7,tabiat:7",
+      "ipak": "mato:10,kiyim:9,madaniyat:8,tarix:7",
+      "igna": "mato:9,buyum:9,uy:7",
+
+      // --- ISH, KASB, IQTISOD, VAQT, TUYG'U, HAYVONLAR ---
+      "ish": "ish:10,iqtisod:8,jamiyat:8,vaqt:6,kasb:8",
+      "kasb": "kasb:10,ish:10,inson:8,talim:7,jamiyat:7",
+      "pul": "iqtisod:10,ish:8,jamiyat:8,qogoz:5",
+      "so'm": "iqtisod:10,jamiyat:7,qogoz:5",
+      "boylik": "iqtisod:10,ish:7,tuygu:4",
+      "savdo": "iqtisod:10,ish:9,jamiyat:8,shahar:6",
+      "narx": "iqtisod:10,savdo:9,axborot:5",
+      "quruvchi": "kasb:10,bino:10,ish:9,shahar:7",
+      "muhandis": "kasb:10,texno:9,fan:8,bino:7,ish:9",
+      "dehqon": "kasb:10,osimlik:9,oziq:8,tabiat:8,ish:8",
+      "sotuvchi": "kasb:10,iqtisod:9,ish:9,jamiyat:7",
+      "askar": "kasb:9,jamiyat:9,tarix:7,harakat:6",
+      "vaqt": "vaqt:10,hayot:8,tarix:8,fan:5",
+      "yil": "vaqt:10,tarix:8,bayram:5",
+      "hafta": "vaqt:10,ish:5",
+      "bugun": "vaqt:10,hayot:6",
+      "ertaga": "vaqt:10,tuygu:5",
+      "kelajak": "vaqt:10,fikr:8,texno:6,tuygu:7",
+      "o'tmish": "vaqt:10,tarix:10,fikr:7",
+      "baxt": "tuygu:10,oila:8,hayot:9",
+      "quvonch": "tuygu:10,bayram:7,hayot:7",
+      "sevgi": "tuygu:10,oila:8,sanat:7,hayot:8",
+      "mehr": "tuygu:10,oila:9,inson:8",
+      "umid": "tuygu:10,fikr:8,hayot:7",
+      "orzu": "tuygu:10,fikr:9,sanat:6,vaqt:5",
+      "fikr": "fikr:10,bilim:8,til:7,inson:8,tuygu:6",
+      "aql": "fikr:10,bilim:10,inson:8,fan:7",
+      "sabr": "tuygu:10,fikr:8,vaqt:6,inson:7",
+      "tinchlik": "jamiyat:10,tuygu:9,hayot:9,tarix:6",
+      "hayot": "hayot:10,inson:9,tabiat:9,vaqt:8,sogliq:8",
+      "hayvon": "hayvon:10,tabiat:10,hayot:9",
+      "ot": "hayvon:10,transport:7,sport:7,tarix:7,tabiat:8",
+      "sigir": "hayvon:10,oziq:7,tabiat:7,qishloq:6",
+      "qo'y": "hayvon:10,oziq:7,mato:6,tabiat:7",
+      "tuya": "hayvon:10,geografiya:8,transport:6,tabiat:8",
+      "it": "hayvon:10,uy:7,oila:6,inson:5",
+      "mushuk": "hayvon:10,uy:8,oila:6",
+      "tovuq": "qush:9,hayvon:9,oziq:8,uy:6",
+      "qush": "qush:10,osmon:9,hayvon:10,tabiat:9",
+      "burgut": "qush:10,tog:9,osmon:9,hayvon:9",
+      "kabutar": "qush:10,osmon:9,jamiyat:6,shahar:6",
+      "bulbul": "qush:10,musiqa:8,osimlik:7,sanat:6",
+      "sher": "hayvon:10,tabiat:9,kuch:7",
+      "bo'ri": "hayvon:10,tabiat:9,tog:7",
+      "ayiq": "hayvon:10,tabiat:9,tog:8",
+      "quyon": "hayvon:10,tabiat:8,osimlik:6",
+      "fil": "hayvon:10,tabiat:9,hayot:6",
+      "kapalak": "hayvon:9,osimlik:9,tabiat:9,osmon:6",
+      "ari": "hayvon:9,osimlik:8,oziq:7,tabiat:8",
+
+      // --- KOINOT VA ASTRONOMIYA ---
+      "koinot": "koinot:10,osmon:10,fan:9,tabiat:8,nur:6",
+      "fazo": "koinot:10,osmon:10,fan:9,texno:8",
+      "sayyora": "koinot:10,osmon:10,geografiya:8,fan:9,tabiat:7",
+      "galaktika": "koinot:10,osmon:10,nur:8,fan:9",
+      "raketa": "koinot:10,texno:10,transport:9,energiya:9,osmon:9",
+      "kosmonavt": "koinot:10,kasb:9,inson:7,texno:8,sayohat:7",
+      "teleskop": "koinot:10,fan:9,texno:8,buyum:7,nur:7",
+      "kometa": "koinot:10,osmon:9,nur:7,tabiat:7",
+      "meteorit": "koinot:10,osmon:9,tog:6,fan:7",
+      "orbita": "koinot:10,fan:9,harakat:8,osmon:8",
+      "mars": "koinot:10,osmon:9,fan:8,geografiya:6",
+      "venera": "koinot:10,osmon:9,fan:8,nur:6",
+      "saturn": "koinot:10,osmon:9,fan:8",
+      "yo'ldosh": "koinot:10,tarmoq:8,texno:9,osmon:9",
+      "rasadxona": "koinot:10,bino:8,fan:9,tarix:8,samarqand:6",
+      "gravitatsiya": "koinot:9,fan:10,energiya:8,tabiat:7",
+
+      // --- TIBBIYOT VA SALOMATLIK ---
+      "tibbiyot": "tibbiyot:10,sogliq:10,fan:9,kasb:7",
+      "jarroh": "tibbiyot:10,sogliq:10,kasb:10,tana:8",
+      "stomatolog": "tibbiyot:10,sogliq:9,kasb:9,tana:8",
+      "tish": "tana:10,tibbiyot:8,sogliq:8,oziq:5",
+      "vitamin": "tibbiyot:9,sogliq:10,oziq:9,meva:8",
+      "ukol": "tibbiyot:10,sogliq:9,buyum:5",
+      "vaksina": "tibbiyot:10,sogliq:10,fan:8",
+      "tashxis": "tibbiyot:10,sogliq:9,bilim:7,axborot:6",
+      "muolaja": "tibbiyot:10,sogliq:10,vaqt:5",
+      "retsept": "tibbiyot:9,qogoz:7,sogliq:8,oshxona:5",
+      "rentgen": "tibbiyot:10,texno:8,nur:7,tana:7",
+      "klinika": "tibbiyot:10,bino:9,sogliq:10,shahar:7",
+      "shifoxona": "tibbiyot:10,bino:9,sogliq:10,shahar:7",
+      "immunitet": "tibbiyot:10,sogliq:10,tana:9,hayot:8",
+      "nafas": "tana:10,sogliq:9,iqlim:6,hayot:10",
+      "o'pka": "tana:10,tibbiyot:9,sogliq:9",
+      "jigar": "tana:10,tibbiyot:9,sogliq:8",
+      "oshqozon": "tana:10,tibbiyot:9,oziq:8,sogliq:8",
+      "suyak": "tana:10,tibbiyot:9,sogliq:8,hayvon:5",
+      "teri": "tana:10,sogliq:8,kiyim:5,hayvon:5",
+      "tomir": "tana:10,tibbiyot:9,sogliq:9,osimlik:5",
+      "parhez": "sogliq:10,oziq:9,tibbiyot:8,sport:6",
+      "uyqu": "hayot:9,sogliq:9,vaqt:8,uy:7",
+      "massaj": "sogliq:9,tibbiyot:8,tana:8,sport:7",
+      "terapiya": "tibbiyot:10,sogliq:10,fan:7",
+      "antibiotik": "tibbiyot:10,sogliq:9,fan:8",
+
+      // --- HUQUQ, QONUN, DAVLAT VA JAMIYAT ---
+      "qonun": "huquq:10,jamiyat:10,kitoblar:6,tarix:5",
+      "huquq": "huquq:10,jamiyat:10,inson:8,talim:5",
+      "konstitutsiya": "huquq:10,jamiyat:10,kitoblar:8,tarix:6",
+      "sud": "huquq:10,jamiyat:9,bino:7,ish:7",
+      "sudya": "huquq:10,kasb:10,jamiyat:9,inson:6",
+      "advokat": "huquq:10,kasb:10,muloqot:8,jamiyat:8",
+      "adolat": "huquq:10,tuygu:8,jamiyat:10,fikr:8",
+      "erkinlik": "huquq:10,jamiyat:9,tuygu:9,hayot:8",
+      "saylov": "huquq:9,jamiyat:10,vaqt:5",
+      "parlament": "huquq:10,jamiyat:10,bino:7,shahar:6",
+      "vazir": "huquq:9,kasb:9,jamiyat:10,ish:8",
+      "hokim": "huquq:9,kasb:9,shahar:9,jamiyat:10",
+      "bayroq": "jamiyat:10,madaniyat:9,tarix:8,mato:7",
+      "gerb": "jamiyat:10,madaniyat:9,tarix:8,sanat:6",
+      "madhiya": "jamiyat:10,musiqa:9,madaniyat:9,til:7",
+      "chegara": "geografiya:10,huquq:9,jamiyat:9,sayohat:7",
+      "soliq": "huquq:9,iqtisod:10,jamiyat:9,ish:7",
+      "shartnoma": "huquq:10,biznes:9,qogoz:8,ish:8",
+      "hujjat": "huquq:9,qogoz:10,ish:8,axborot:8",
+      "guvohnoma": "huquq:9,qogoz:9,jamiyat:8,inson:6",
+      "fuqaro": "huquq:10,jamiyat:10,inson:9,shahar:6",
+      "jamiyat": "jamiyat:10,inson:9,madaniyat:8,shahar:7",
+      "tashkilot": "jamiyat:9,ish:9,biznes:8,jamoa:8",
+      "kengash": "jamiyat:9,huquq:8,jamoa:9,muloqot:8",
+      "farmon": "huquq:10,qogoz:8,jamiyat:9,tarix:5",
+
+      // --- HUNARMANDCHILIK, O'ZBEK MEROSI VA METALLAR ---
+      "kulol": "hunarmand:10,kasb:9,sanat:9,madaniyat:9",
+      "sopol": "hunarmand:10,oshxona:8,buyum:9,madaniyat:8,tabiat:5",
+      "lagan": "hunarmand:9,oshxona:10,ovqat_milliy:9,buyum:8",
+      "naqsh": "hunarmand:10,tasviriy:10,sanat:10,madaniyat:9",
+      "kashta": "hunarmand:10,mato:10,sanat:9,madaniyat:9",
+      "so'zana": "hunarmand:10,mato:10,madaniyat:10,uy:8",
+      "atlas": "hunarmand:10,mato:10,kiyim:9,madaniyat:10",
+      "adras": "hunarmand:10,mato:10,kiyim:9,madaniyat:10",
+      "beshik": "hunarmand:9,oila:10,madaniyat:10,mebel:8",
+      "sandiq": "hunarmand:9,mebel:9,madaniyat:9,uy:8,buyum:8",
+      "temirchi": "hunarmand:10,metall:10,kasb:9,ish:9,energiya:6",
+      "duradgor": "hunarmand:10,qurilish:9,kasb:9,mebel:9",
+      "zargar": "hunarmand:10,metall:10,kasb:9,sanat:9,iqtisod:8",
+      "oltin": "metall:10,iqtisod:10,hunarmand:8,tabiat:7,tarix:6",
+      "kumush": "metall:10,iqtisod:9,hunarmand:8,tabiat:7",
+      "mis": "metall:10,hunarmand:8,elektronika:7,tabiat:7",
+      "temir": "metall:10,qurilish:9,texno:8,tabiat:7",
+      "bronza": "metall:10,tarix:8,hunarmand:8,sport:6",
+      "olmos": "metall:9,iqtisod:10,hunarmand:8,tabiat:8,nur:7",
+      "marvarid": "hunarmand:9,suv:7,iqtisod:9,sanat:7",
+      "madrasa": "tarix:10,talim:9,bino:10,madaniyat:10,shahar:8",
+      "registon": "tarix:10,madaniyat:10,bino:10,shahar:10,sayohat:10",
+      "karvon": "tarix:10,sayohat:10,geografiya:8,iqtisod:8,hayvon:6",
+      "karvonsaroy": "tarix:10,bino:9,sayohat:9,madaniyat:9",
+      "meros": "tarix:10,madaniyat:10,oila:6,jamiyat:8",
+      "rivoyat": "tarix:9,kitoblar:9,madaniyat:9,til:8",
+      "doston": "kitoblar:10,tarix:9,madaniyat:10,musiqa:7,sanat:9",
+      "navoiy": "kitoblar:10,tarix:10,madaniyat:10,til:10,sanat:9",
+      "bobur": "tarix:10,kitoblar:9,madaniyat:9,geografiya:8",
+      "ulug'bek": "koinot:10,tarix:10,fan:10,madaniyat:9,shahar:7",
+
+      // --- QISHLOQ XO'JALIGI VA BOG'DORCHILIK ---
+      "bug'doy": "qishloq_xojalik:10,non_xamir:10,oziq:9,osimlik:9",
+      "arpa": "qishloq_xojalik:10,osimlik:9,oziq:8",
+      "makkajo'xori": "qishloq_xojalik:10,sabzavot:8,oziq:9,osimlik:9",
+      "mosh": "qishloq_xojalik:9,oziq:9,ovqat_milliy:8,osimlik:8",
+      "no'xat": "qishloq_xojalik:9,oziq:9,ovqat_milliy:9,osimlik:8",
+      "loviya": "qishloq_xojalik:9,oziq:9,osimlik:8",
+      "hosil": "qishloq_xojalik:10,osimlik:9,meva:8,vaqt:6,iqtisod:7",
+      "urug'": "qishloq_xojalik:10,osimlik:10,hayot:8",
+      "ko'chat": "qishloq_xojalik:10,osimlik:10,tabiat:8",
+      "sug'orish": "qishloq_xojalik:10,suv:10,osimlik:9,ish:7",
+      "issiqxona": "qishloq_xojalik:10,bino:7,sabzavot:9,iqlim:7",
+      "fermer": "qishloq_xojalik:10,kasb:10,ish:9,biznes:7",
+      "chorva": "qishloq_xojalik:10,hayvon:10,oziq:7,ish:7",
+      "yaylov": "qishloq_xojalik:9,tog:8,osimlik:9,hayvon:8,geografiya:8",
+      "pilla": "qishloq_xojalik:9,mato:10,hunarmand:8,hayvon:6",
+      "tut": "osimlik:10,meva:9,qishloq_xojalik:9",
+      "anjir": "meva:10,oziq:9,osimlik:8",
+      "behi": "meva:10,oziq:9,ovqat_milliy:7,osimlik:8",
+      "nok": "meva:10,oziq:9,osimlik:8",
+      "olcha": "meva:10,oziq:9,osimlik:8",
+      "xurmo": "meva:10,oziq:9,osimlik:8",
+      "bodom": "meva:9,oziq:9,osimlik:8,sogliq:6",
+      "pista": "meva:9,oziq:9,osimlik:8,tog:5",
+      "mayiz": "meva:10,oziq:9,ovqat_milliy:8",
+
+      // --- QURILISH VA ASBOBLAR ---
+      "g'isht": "qurilish:10,bino:10,uy:8,buyum:7",
+      "sement": "qurilish:10,bino:10,buyum:6",
+      "beton": "qurilish:10,bino:10,shahar:7",
+      "yog'och": "qurilish:9,osimlik:8,mebel:9,hunarmand:8,buyum:7",
+      "taxta": "qurilish:9,mebel:9,buyum:8,osimlik:6",
+      "mix": "qurilish:10,metall:9,buyum:8",
+      "bolg'a": "qurilish:10,buyum:9,metall:8,ish:8",
+      "arra": "qurilish:10,buyum:9,metall:8,ish:8",
+      "tesha": "qurilish:10,hunarmand:9,buyum:9,metall:8",
+      "belkurak": "qurilish:9,qishloq_xojalik:10,buyum:9,ish:8",
+      "ketmon": "qishloq_xojalik:10,buyum:9,metall:8,ish:9,madaniyat:5",
+      "o'roq": "qishloq_xojalik:10,buyum:9,metall:8,ish:8",
+      "narvon": "qurilish:10,uy:8,bino:8,buyum:8",
+      "loyiha": "qurilish:9,biznes:9,ish:9,kompyuter:7,fikr:8",
+      "chizma": "qurilish:9,tasviriy:8,qogoz:8,fan:7",
+      "poydevor": "qurilish:10,bino:10,uy:8",
+      "ustun": "qurilish:10,bino:10,madaniyat:6,hunarmand:6",
+      "gumbaz": "qurilish:10,bino:10,tarix:9,madaniyat:9",
+      "balkon": "bino:10,uy:10,shahar:7",
+      "lift": "bino:10,texno:8,shahar:8,harakat:7",
+      "quvur": "qurilish:9,suv:9,shahar:8,metall:7",
+      "sim": "elektronika:9,qurilish:8,metall:9,energiya:8",
+      "ombur": "qurilish:9,metall:9,buyum:9,ish:8",
+
+      // --- BIZNES, IQTISOD VA ZAMONAVIY KASBLAR ---
+      "biznes": "biznes:10,iqtisod:10,ish:10,shahar:7",
+      "tadbirkor": "biznes:10,kasb:10,iqtisod:10,ish:9,inson:7",
+      "kompaniya": "biznes:10,ish:10,iqtisod:9,jamoa:8,shahar:7",
+      "korxona": "biznes:10,ish:10,bino:8,iqtisod:9",
+      "sarmoya": "biznes:10,iqtisod:10,ish:8",
+      "kredit": "biznes:9,iqtisod:10,huquq:7",
+      "valyuta": "iqtisod:10,biznes:9,sayohat:6",
+      "foyda": "biznes:10,iqtisod:10,ish:8",
+      "byudjet": "iqtisod:10,biznes:9,jamiyat:8,oila:6",
+      "hisobchi": "biznes:10,iqtisod:10,kasb:10,fan:6",
+      "moliya": "iqtisod:10,biznes:10,ish:8",
+      "reklama": "biznes:10,axborot:9,sanat:7,tarmoq:8",
+      "marketing": "biznes:10,iqtisod:9,axborot:8,tarmoq:8",
+      "dizayner": "kasb:10,tasviriy:9,kompyuter:9,sanat:9,biznes:7",
+      "jurnalist": "kasb:10,axborot:10,yozuv:9,muloqot:9,jamiyat:8",
+      "tarjimon": "kasb:10,til:10,muloqot:9,kitoblar:8",
+      "psixolog": "kasb:10,tuygu:10,fikr:10,inson:9,sogliq:8",
+      "arxitektor": "kasb:10,qurilish:10,bino:10,sanat:8,shahar:8",
+      "uchuvchi": "kasb:10,transport:10,osmon:10,sayohat:9",
+      "kapitan": "kasb:10,transport:9,suv:9,sport:7,jamoa:8",
+      "qutqaruvchi": "kasb:10,sogliq:8,jamiyat:9,harakat:8",
+      "politsiya": "huquq:10,kasb:10,jamiyat:10,shahar:8",
+
+      // --- QO'SHIMCHA HAYVONLAR ---
+      "echki": "hayvon:10,qishloq_xojalik:9,tog:7,oziq:6",
+      "xo'roz": "qush:9,hayvon:9,qishloq_xojalik:9,vaqt:5",
+      "o'rdak": "qush:10,suv:9,hayvon:9,qishloq_xojalik:7",
+      "g'oz": "qush:10,suv:8,hayvon:9,qishloq_xojalik:7",
+      "yo'lbars": "hayvon:10,tabiat:10,kuch:8",
+      "tulki": "hayvon:10,tabiat:9,ertak:6",
+      "tipratikan": "hayvon:10,tabiat:9,osimlik:6",
+      "toshbaqa": "hayvon:10,tabiat:9,suv:6,vaqt:5",
+      "qaldirg'och": "qush:10,osmon:9,iqlim:7,uy:6",
+      "laylak": "qush:10,osmon:9,suv:7,tabiat:8",
+      "jirafa": "hayvon:10,tabiat:9,osimlik:6",
+
+      // --- ASOSIY SIFATLAR VA RANGLAR ---
+      "katta": "sifat_holat:10,bino:5,shahar:4,geografiya:4",
+      "kichik": "sifat_holat:10,buyum:5,oila:4",
+      "baland": "sifat_holat:10,tog:8,bino:7,osmon:6",
+      "tez": "sifat_holat:10,harakat:10,transport:8,sport:8",
+      "yangi": "sifat_holat:10,vaqt:9,texno:7,biznes:5",
+      "eski": "sifat_holat:10,vaqt:9,tarix:9",
+      "go'zal": "sifat_holat:10,sanat:9,tuygu:8,tabiat:7",
+      "chiroyli": "sifat_holat:10,sanat:8,tuygu:8,kiyim:6",
+      "toza": "sifat_holat:10,sogliq:8,suv:8,tabiat:7",
+      "shirin": "sifat_holat:10,oziq:9,meva:9,tuygu:6",
+      "achchiq": "sifat_holat:10,oziq:9,sabzavot:7,tuygu:5",
+      "sovuq": "sifat_holat:10,iqlim:10,suv:7,tabiat:7",
+      "iliq": "sifat_holat:10,iqlim:9,tuygu:7,nur:6",
+      "yorug'": "sifat_holat:10,nur:10,osmon:8,tuygu:6",
+      "qorong'i": "sifat_holat:10,vaqt:8,osmon:7,nur:5",
+      "kuchli": "sifat_holat:10,sport:8,energiya:8,hayot:6",
+      "dono": "sifat_holat:10,bilim:10,fikr:10,inson:8",
+      "aqlli": "sifat_holat:10,bilim:10,fikr:10,texno:6",
+      "jasur": "sifat_holat:10,tuygu:9,tarix:7,inson:8",
+      "halol": "sifat_holat:10,huquq:8,jamiyat:9,tuygu:8",
+      "mehribon": "sifat_holat:10,oila:9,tuygu:10,inson:9",
+      "sokin": "sifat_holat:10,tuygu:9,tabiat:8,vaqt:6",
+      "oq": "sifat_holat:10,tasviriy:8,nur:7,iqlim:5",
+      "qora": "sifat_holat:10,tasviriy:8,vaqt:5",
+      "qizil": "sifat_holat:10,tasviriy:9,energiya:6,meva:5",
+      "ko'k": "sifat_holat:10,osmon:9,suv:9,tasviriy:8",
+      "yashil": "sifat_holat:10,osimlik:10,tabiat:9,tasviriy:8",
+      "sariq": "sifat_holat:10,nur:8,tasviriy:8,osmon:6"
+    };
+
+    // Saralangan kunlik / maxsus o'yinlar (20 ta asosiy boshqotirma)
+    const FEATURED_GAMES = [
+      { id: 1, secret: "kitob", title: "O‘yin #1" },
+      { id: 2, secret: "osh", title: "O‘yin #2" },
+      { id: 3, secret: "quyosh", title: "O‘yin #3" },
+      { id: 4, secret: "maktab", title: "O‘yin #4" },
+      { id: 5, secret: "kompyuter", title: "O‘yin #5" },
+      { id: 6, secret: "futbol", title: "O‘yin #6" },
+      { id: 7, secret: "tog'", title: "O‘yin #7" },
+      { id: 8, secret: "musiqa", title: "O‘yin #8" },
+      { id: 9, secret: "shahar", title: "O‘yin #9" },
+      { id: 10, secret: "suv", title: "O‘yin #10" },
+      { id: 11, secret: "oila", title: "O‘yin #11" },
+      { id: 12, secret: "samolyot", title: "O‘yin #12" },
+      { id: 13, secret: "koinot", title: "O‘yin #13" },
+      { id: 14, secret: "samarqand", title: "O‘yin #14" },
+      { id: 15, secret: "shifokor", title: "O‘yin #15" },
+      { id: 16, secret: "qonun", title: "O‘yin #16" },
+      { id: 17, secret: "oltin", title: "O‘yin #17" },
+      { id: 18, secret: "registon", title: "O‘yin #18" },
+      { id: 19, secret: "dengiz", title: "O‘yin #19" },
+      { id: 20, secret: "kelajak", title: "O‘yin #20" }
+    ];
+
+    const ALL_WORDS = Object.keys(RAW_LEXICON);
+    const VALID_WORD_SET = new Set(ALL_WORDS);
+    const VECTORS = {};
+
+    function buildSemanticVectors() {
+      for (const word of ALL_WORDS) {
+        const vec = {};
+        const pairs = RAW_LEXICON[word].split(",");
+        for (const p of pairs) {
+          const [key, valStr] = p.split(":");
+          const val = parseFloat(valStr) / 10;
+          vec[key] = Math.max(vec[key] || 0, val);
+          // Ota-tushunchalarga 45% og'irlik tarqatish
+          const parents = PARENT_CONCEPTS[key];
+          if (parents) {
+            for (const par of parents) {
+              vec[par] = Math.max(vec[par] || 0, val * 0.45);
+            }
+          }
+        }
+        // Vektor normasini oldindan hisoblash
+        let normSq = 0;
+        for (const k in vec) normSq += vec[k] * vec[k];
+        VECTORS[word] = { map: vec, norm: Math.sqrt(normSq) || 1 };
+      }
+    }
+
+    function cosineSimilarity(w1, w2) {
+      if (w1 === w2) return 1.0;
+      const v1 = VECTORS[w1];
+      const v2 = VECTORS[w2];
+      let dot = 0;
+      for (const k in v1.map) {
+        if (v2.map[k] !== undefined) {
+          dot += v1.map[k] * v2.map[k];
+        }
+      }
+      return dot / (v1.norm * v2.norm);
+    }
+
+    function deterministicTieBreaker(word, secret) {
+      let hash = 2166136261;
+      const str = word + "|" + secret;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0) / 4294967295;
+    }
+
+    function buildRankingsForSecret(secret) {
+      const scored = ALL_WORDS.map((word) => ({
+        word,
+        sim: cosineSimilarity(word, secret),
+        tie: deterministicTieBreaker(word, secret)
+      }));
+      scored.sort((a, b) => {
+        if (a.word === secret) return -1;
+        if (b.word === secret) return 1;
+        if (Math.abs(b.sim - a.sim) > 1e-6) return b.sim - a.sim;
+        return b.tie - a.tie;
+      });
+      const rankMap = new Map();
+      const ordered = [];
+      scored.forEach((item, idx) => {
+        const rank = idx + 1;
+        rankMap.set(item.word, { rank, sim: item.sim });
+        ordered.push({ word: item.word, rank, sim: item.sim });
+      });
+      return { rankMap, ordered, total: ordered.length };
+    }
+
+    buildSemanticVectors();
+
+    /*************************************************************************
+     * 3. O'YIN HOLATI (STATE) VA SAQLASH (LOCALSTORAGE)
+     *************************************************************************/
+    const STORAGE_KEY_STATS = "konteksto_uz_stats_v1";
+    const STORAGE_KEY_SOLVED = "konteksto_uz_solved_v1";
+    const STORAGE_KEY_SETTINGS = "konteksto_uz_settings_v1";
+
+    let settings = loadJSON(STORAGE_KEY_SETTINGS, { theme: "dark", apiUrl: "" });
+    let stats = loadJSON(STORAGE_KEY_STATS, { played: 0, won: 0, totalGuessesOnWin: 0, streak: 0 });
+    let solvedGames = loadJSON(STORAGE_KEY_SOLVED, {});
+
+    let state = {
+      gameId: 1,
+      gameLabel: "#1",
+      secret: "kitob",
+      isRandom: false,
+      rankings: null,
+      totalWords: ALL_WORDS.length,
+      guesses: [], // { word, rank, isHint }
+      lastGuess: null,
+      hintsUsed: 0,
+      finished: false,
+      gaveUp: false,
+      useApi: false
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    /*************************************************************************
+     * 4. DOM ELEMENTLARI VA INTERFEYS BOSHQARUVI
+     *************************************************************************/
+    const elWordInput = document.getElementById("wordInput");
+    const elScriptIndicator = document.getElementById("scriptIndicator");
+    const elGuessForm = document.getElementById("guessForm");
+    const elGuessesList = document.getElementById("guessesList");
+    const elLastGuessWrap = document.getElementById("lastGuessWrap");
+    const elLastGuessSlot = document.getElementById("lastGuessSlot");
+    const elEmptyState = document.getElementById("emptyState");
+    const elListLabel = document.getElementById("listLabel");
+    const elFeedback = document.getElementById("feedbackBanner");
+    const elFeedbackText = document.getElementById("feedbackText");
+    const elGameLabel = document.getElementById("gameLabel");
+    const elGuessCount = document.getElementById("guessCount");
+    const elHintCount = document.getElementById("hintCount");
+    const elWinCard = document.getElementById("winCard");
+    const elWinTitle = document.getElementById("winTitle");
+    const elWinSecretWord = document.getElementById("winSecretWord");
+    const elWinSummary = document.getElementById("winSummary");
+    const elWinBars = document.getElementById("winBars");
+    const elEngineDot = document.getElementById("engineDot");
+    const elEngineText = document.getElementById("engineText");
+    const elApiUrlInput = document.getElementById("apiUrlInput");
+
+    let feedbackTimer = null;
+    function showFeedback(message, type = "info") {
+      clearTimeout(feedbackTimer);
+      elFeedbackText.textContent = message;
+      elFeedback.className = "feedback-banner show " + type;
+      feedbackTimer = setTimeout(() => {
+        elFeedback.classList.remove("show");
+      }, 3600);
+    }
+
+    function applyTheme(theme) {
+      settings.theme = theme;
+      document.documentElement.className = theme;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0b1120" : "#f1f5f9");
+      saveJSON(STORAGE_KEY_SETTINGS, settings);
+    }
+
+    function getTier(rank, total) {
+      const greenLimit = total > 2000 ? 300 : Math.max(25, Math.floor(total * 0.14));
+      const yellowLimit = total > 2000 ? 1500 : Math.max(85, Math.floor(total * 0.42));
+      if (rank <= greenLimit) return "green";
+      if (rank <= yellowLimit) return "yellow";
+      return "red";
+    }
+
+    function getBarPercent(rank, total) {
+      if (rank === 1) return 100;
+      const ratio = 1 - Math.log(rank) / Math.log(total + 1);
+      return Math.max(6, Math.min(98, Math.round(ratio * 100)));
+    }
+
+    function createGuessRowElement(item, isHighlight = false) {
+      const tier = getTier(item.rank, state.totalWords);
+      const pct = getBarPercent(item.rank, state.totalWords);
+
+      const row = document.createElement("div");
+      row.className = "guess-row" + (isHighlight ? " highlight" : "");
+
+      const fill = document.createElement("div");
+      fill.className = "guess-fill tier-" + tier;
+      fill.style.width = pct + "%";
+
+      const wordSpan = document.createElement("span");
+      wordSpan.className = "guess-word";
+      wordSpan.textContent = item.word;
+
+      if (item.isHint) {
+        const badge = document.createElement("span");
+        badge.className = "guess-badge";
+        badge.textContent = "💡 maslahat";
+        wordSpan.appendChild(badge);
+      }
+
+      const rankSpan = document.createElement("span");
+      rankSpan.className = "guess-rank tier-" + tier;
+      rankSpan.textContent = "#" + item.rank;
+
+      row.appendChild(fill);
+      row.appendChild(wordSpan);
+      row.appendChild(rankSpan);
+      return row;
+    }
+
+    function renderGame() {
+      elGameLabel.textContent = state.gameLabel;
+      elGuessCount.textContent = state.guesses.filter((g) => !g.isHint).length;
+      elHintCount.textContent = state.hintsUsed;
+
+      if (state.guesses.length === 0) {
+        elEmptyState.style.display = "block";
+        elLastGuessWrap.classList.remove("show");
+        elListLabel.style.display = "none";
+        elGuessesList.innerHTML = "";
+      } else {
+        elEmptyState.style.display = "none";
+        elListLabel.style.display = "block";
+
+        if (state.lastGuess) {
+          elLastGuessWrap.classList.add("show");
+          elLastGuessSlot.innerHTML = "";
+          elLastGuessSlot.appendChild(createGuessRowElement(state.lastGuess, true));
+        }
+
+        const sorted = [...state.guesses].sort((a, b) => a.rank - b.rank);
+        elGuessesList.innerHTML = "";
+        for (const g of sorted) {
+          const isLast = state.lastGuess && g.word === state.lastGuess.word;
+          elGuessesList.appendChild(createGuessRowElement(g, isLast));
+        }
+      }
+
+      if (state.finished) {
+        elWinCard.classList.add("show");
+        elWinSecretWord.textContent = state.secret.toUpperCase();
+        const userGuesses = state.guesses.filter((g) => !g.isHint).length;
+        if (state.gaveUp) {
+          elWinTitle.textContent = "🏳️ O‘yin yakunlandi";
+          elWinSummary.textContent = `Yashirin so‘z "${state.secret}" edi. Siz ${userGuesses} ta urinish qildingiz.`;
+        } else {
+          elWinTitle.textContent = "🎉 Tabriklaymiz! Topdingiz!";
+          elWinSummary.textContent = `Siz ${state.gameLabel} o‘yinidagi yashirin so‘zni ${userGuesses} ta urinish va ${state.hintsUsed} ta maslahat bilan topdingiz!`;
+        }
+        const counts = countTiers();
+        elWinBars.innerHTML = `<span>🟢 ${counts.green}</span><span>🟡 ${counts.yellow}</span><span>🔴 ${counts.red}</span>`;
+      } else {
+        elWinCard.classList.remove("show");
+      }
+    }
+
+    function countTiers() {
+      let green = 0, yellow = 0, red = 0;
+      for (const g of state.guesses) {
+        const t = getTier(g.rank, state.totalWords);
+        if (t === "green") green++;
+        else if (t === "yellow") yellow++;
+        else red++;
+      }
+      return { green, yellow, red };
+    }
+
+    /*************************************************************************
+     * 5. O'YINNI BOSHLASH VA SO'ZNI TEKSHIRISH (OFLAYN + API)
+     *************************************************************************/
+    async function startGame(gameId, customSecret = null) {
+      state.guesses = [];
+      state.lastGuess = null;
+      state.hintsUsed = 0;
+      state.finished = false;
+      state.gaveUp = false;
+      elFeedback.classList.remove("show");
+
+      if (state.useApi && !customSecret) {
+        try {
+          const res = await fetch(`${settings.apiUrl}/api/game/${gameId}`);
+          if (!res.ok) throw new Error("Server javob bermadi");
+          const data = await res.json();
+          state.gameId = data.game_id;
+          state.gameLabel = `AI #${data.game_id}`;
+          state.totalWords = data.total_words;
+          state.secret = "";
+          state.isRandom = false;
+          renderGame();
+          elWordInput.focus();
+          return;
+        } catch {
+          showFeedback("AI serverga ulanib bo‘lmadi. Oflayn AI rejimiga o‘tildi.", "error");
+          setOfflineMode();
+        }
+      }
+
+      if (customSecret) {
+        state.gameId = 0;
+        state.gameLabel = "Tasodifiy";
+        state.secret = customSecret;
+        state.isRandom = true;
+      } else {
+        const found = FEATURED_GAMES.find((g) => g.id === gameId) || FEATURED_GAMES[0];
+        state.gameId = found.id;
+        state.gameLabel = `#${found.id}`;
+        state.secret = found.secret;
+        state.isRandom = false;
+      }
+
+      state.rankings = buildRankingsForSecret(state.secret);
+      state.totalWords = state.rankings.total;
+      renderGame();
+      elWordInput.focus();
+    }
+
+    async function handleGuess(rawInput) {
+      if (state.finished) {
+        showFeedback("Bu o‘yin tugagan. Yangi o‘yin boshlang!", "info");
+        return;
+      }
+
+      const trimmed = rawInput.trim();
+      if (!trimmed) return;
+
+      if (state.useApi) {
+        try {
+          const res = await fetch(`${settings.apiUrl}/api/guess`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ word: trimmed, game_id: state.gameId })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showFeedback(data.detail || "Bu so‘z lug‘atda topilmadi.", "error");
+            return;
+          }
+          recordGuess(data.word, data.rank, false, data.is_win ? data.word : null);
+          return;
+        } catch {
+          showFeedback("Server bilan aloqa uzildi!", "error");
+          return;
+        }
+      }
+
+      // Oflayn AI rejimi
+      const normalized = normalizeUzbekWord(trimmed);
+      if (normalized.length < 2) {
+        showFeedback("Iltimos, to‘liq o‘zbekcha so‘z kiriting.", "error");
+        return;
+      }
+
+      const stemmed = stemUzbekWord(normalized, VALID_WORD_SET);
+      const entry = state.rankings.rankMap.get(stemmed);
+
+      if (!entry) {
+        showFeedback(`"${trimmed}" so‘zi oflayn lug‘atda topilmadi. Boshqa umumiy so‘z kiriting yoki Maslahatdan foydalaning.`, "error");
+        return;
+      }
+
+      recordGuess(stemmed, entry.rank, false, entry.rank === 1 ? state.secret : null);
+    }
+
+    function recordGuess(word, rank, isHint = false, revealedSecret = null) {
+      const existing = state.guesses.find((g) => g.word === word);
+      if (existing) {
+        state.lastGuess = existing;
+        showFeedback(`"${word}" so‘zi avval kiritilgan (#${existing.rank}).`, "info");
+        renderGame();
+        return;
+      }
+
+      const guessObj = { word, rank, isHint };
+      state.guesses.push(guessObj);
+      state.lastGuess = guessObj;
+
+      if (rank === 1) {
+        state.finished = true;
+        state.gaveUp = false;
+        if (revealedSecret) state.secret = revealedSecret;
+        onGameWon();
+      }
+      renderGame();
+    }
+
+    function onGameWon() {
+      stats.played += 1;
+      stats.won += 1;
+      stats.streak += 1;
+      stats.totalGuessesOnWin += state.guesses.filter((g) => !g.isHint).length;
+      saveJSON(STORAGE_KEY_STATS, stats);
+
+      if (state.gameId > 0) {
+        solvedGames[state.gameId] = true;
+        saveJSON(STORAGE_KEY_SOLVED, solvedGames);
+      }
+      launchConfetti();
+    }
+
+    async function handleHint() {
+      if (state.finished) return;
+
+      const bestRank = state.guesses.length > 0
+        ? Math.min(...state.guesses.map((g) => g.rank))
+        : Math.min(120, Math.floor(state.totalWords * 0.35));
+
+      if (bestRank <= 2) {
+        showFeedback("Siz allaqachon #2 o‘rindasiz — yashirin so‘zga juda yaqinsiz!", "success");
+        return;
+      }
+
+      if (state.useApi) {
+        try {
+          const res = await fetch(`${settings.apiUrl}/api/hint/${state.gameId}?best_rank=${bestRank}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Maslahat topilmadi");
+          state.hintsUsed += 1;
+          recordGuess(data.word, data.rank, true);
+          showFeedback(`Maslahat: "${data.word}" (#${data.rank})`, "info");
+          return;
+        } catch (err) {
+          showFeedback("Serverdan maslahat olib bo‘lmadi.", "error");
+          return;
+        }
+      }
+
+      const triedSet = new Set(state.guesses.map((g) => g.word));
+      let targetRank = Math.max(2, Math.floor(bestRank / 2));
+      let chosen = null;
+
+      for (let r = targetRank; r >= 2; r--) {
+        const cand = state.rankings.ordered[r - 1];
+        if (cand && !triedSet.has(cand.word)) {
+          chosen = cand;
+          break;
+        }
+      }
+
+      if (!chosen) {
+        for (let r = targetRank + 1; r < state.rankings.ordered.length; r++) {
+          const cand = state.rankings.ordered[r - 1];
+          if (cand && !triedSet.has(cand.word)) {
+            chosen = cand;
+            break;
+          }
+        }
+      }
+
+      if (chosen) {
+        state.hintsUsed += 1;
+        recordGuess(chosen.word, chosen.rank, true);
+        showFeedback(`Maslahat qo‘shildi: "${chosen.word}" (#${chosen.rank})`, "info");
+      }
+    }
+
+    function handleGiveUp() {
+      if (state.finished) return;
+      openModal("modalConfirmGiveUp");
+    }
+
+    async function executeGiveUp() {
+      closeModal("modalConfirmGiveUp");
+      if (state.finished) return;
+
+      if (state.useApi) {
+        try {
+          const res = await fetch(`${settings.apiUrl}/api/top/${state.gameId}?limit=1`);
+          const data = await res.json();
+          if (data.words && data.words.length > 0) {
+            state.secret = data.words[0].word;
+          }
+        } catch {}
+      }
+
+      state.finished = true;
+      state.gaveUp = true;
+      stats.played += 1;
+      stats.streak = 0;
+      saveJSON(STORAGE_KEY_STATS, stats);
+      renderGame();
+    }
+
+    async function openTopWordsModal() {
+      const listEl = document.getElementById("topWordsList");
+      listEl.innerHTML = "Yuklanmoqda...";
+      openModal("modalTopWords");
+
+      let topList = [];
+      if (state.useApi) {
+        try {
+          const res = await fetch(`${settings.apiUrl}/api/top/${state.gameId}?limit=20`);
+          const data = await res.json();
+          topList = data.words || [];
+        } catch {
+          listEl.textContent = "Serverdan yuklab bo‘lmadi.";
+          return;
+        }
+      } else {
+        topList = state.rankings.ordered.slice(0, 20);
+      }
+
+      listEl.innerHTML = "";
+      for (const item of topList) {
+        const div = document.createElement("div");
+        div.className = "top-word-item";
+        div.innerHTML = `<span>#${item.rank} — ${item.word}</span><span style="color:var(--green)">${Math.round((item.sim || 1) * 100)}%</span>`;
+        listEl.appendChild(div);
+      }
+    }
+
+    function shareResult() {
+      const counts = countTiers();
+      const userGuesses = state.guesses.filter((g) => !g.isHint).length;
+      const text = [
+        `🇺🇿 KONTEKSTO UZ (${state.gameLabel})`,
+        state.gaveUp ? `🏳️ Taslim bo‘ldim` : `🎉 ${userGuesses} ta urinishda topdim!`,
+        `💡 Maslahatlar: ${state.hintsUsed}`,
+        `🟢 ${counts.green}  🟡 ${counts.yellow}  🔴 ${counts.red}`
+      ].join("\n");
+
+      if (navigator.share) {
+        navigator.share({ title: "Konteksto UZ", text }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          showFeedback("Natija buferga nusxalandi! Do‘stlaringizga yuboring.", "success");
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 6. SERVER REJIMI VA MODALLAR
+     *************************************************************************/
+    function setOfflineMode() {
+      state.useApi = false;
+      elEngineDot.className = "engine-dot";
+      elEngineText.textContent = "Oflayn AI";
+    }
+
+    async function connectToApi(url) {
+      const cleanUrl = url.trim().replace(/\/+$/, "");
+      if (!cleanUrl) {
+        setOfflineMode();
+        settings.apiUrl = "";
+        saveJSON(STORAGE_KEY_SETTINGS, settings);
+        return;
+      }
+      try {
+        const res = await fetch(cleanUrl + "/api/health");
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        settings.apiUrl = cleanUrl;
+        saveJSON(STORAGE_KEY_SETTINGS, settings);
+        state.useApi = true;
+        elEngineDot.className = "engine-dot api";
+        elEngineText.textContent = `Server AI (${data.total_words || "30K"})`;
+        showFeedback("Python AI serveriga muvaffaqiyatli ulandi!", "success");
+        closeModal("modalSettings");
+        startGame(1);
+      } catch {
+        showFeedback("Server topilmadi. backend.py ishga tushirilganini tekshiring.", "error");
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function renderStatsModal() {
+      document.getElementById("stPlayed").textContent = stats.played;
+      document.getElementById("stWon").textContent = stats.won;
+      const avg = stats.won > 0 ? Math.round(stats.totalGuessesOnWin / stats.won) : 0;
+      document.getElementById("stAvg").textContent = avg;
+      document.getElementById("stStreak").textContent = stats.streak;
+    }
+
+    function renderGamesModal() {
+      const grid = document.getElementById("gamesGrid");
+      grid.innerHTML = "";
+      for (const g of FEATURED_GAMES) {
+        const btn = document.createElement("button");
+        btn.className = "game-item" + (state.gameId === g.id ? " active" : "") + (solvedGames[g.id] ? " solved" : "");
+        btn.innerHTML = `<span>${g.title}</span><span>${solvedGames[g.id] ? "✅" : "▶️"}</span>`;
+        btn.onclick = () => {
+          closeModal("modalGames");
+          startGame(g.id);
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    /*************************************************************************
+     * 7. KONFETTI ANIMATSIYASI
+     *************************************************************************/
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#10b981", "#38bdf8", "#f59e0b", "#ef4444", "#a855f7"];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        }
+        frames++;
+        if (frames < 130) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    /*************************************************************************
+     * 8. HODISALARNI ULASH (EVENT LISTENERS)
+     *************************************************************************/
+    elGuessForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleGuess(elWordInput.value);
+      elWordInput.value = "";
+      elScriptIndicator.classList.remove("visible");
+    });
+
+    elWordInput.addEventListener("input", () => {
+      if (CYRILLIC_REGEX.test(elWordInput.value)) {
+        elScriptIndicator.classList.add("visible");
+      } else {
+        elScriptIndicator.classList.remove("visible");
+      }
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        handleGuess(chip.dataset.word);
+      });
+    });
+
+    document.getElementById("btnHint").addEventListener("click", handleHint);
+    document.getElementById("btnGiveUp").addEventListener("click", handleGiveUp);
+    document.getElementById("btnConfirmGiveUp").addEventListener("click", executeGiveUp);
+    document.getElementById("btnRandom").addEventListener("click", () => {
+      const randomSecret = ALL_WORDS[Math.floor(Math.random() * ALL_WORDS.length)];
+      startGame(0, randomSecret);
+      showFeedback("Yangi tasodifiy o‘zbekcha so‘z tanlandi!", "info");
+    });
+
+    document.getElementById("btnShare").addEventListener("click", shareResult);
+    document.getElementById("btnTopWords").addEventListener("click", openTopWordsModal);
+    document.getElementById("btnNextGame").addEventListener("click", () => {
+      const nextId = state.gameId > 0 ? (state.gameId % FEATURED_GAMES.length) + 1 : 1;
+      startGame(nextId);
+    });
+
+    document.getElementById("btnHelp").addEventListener("click", () => openModal("modalHelp"));
+    document.getElementById("btnStats").addEventListener("click", () => {
+      renderStatsModal();
+      openModal("modalStats");
+    });
+    document.getElementById("btnGames").addEventListener("click", () => {
+      renderGamesModal();
+      openModal("modalGames");
+    });
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      elApiUrlInput.value = settings.apiUrl || "http://localhost:8000";
+      openModal("modalSettings");
+    });
+    document.getElementById("engineStatusBtn").addEventListener("click", () => {
+      elApiUrlInput.value = settings.apiUrl || "http://localhost:8000";
+      openModal("modalSettings");
+    });
+
+    document.getElementById("btnThemeDark").addEventListener("click", () => applyTheme("dark"));
+    document.getElementById("btnThemeLight").addEventListener("click", () => applyTheme("light"));
+    document.getElementById("btnSaveApi").addEventListener("click", () => connectToApi(elApiUrlInput.value));
+    document.getElementById("btnUseOffline").addEventListener("click", () => {
+      setOfflineMode();
+      settings.apiUrl = "";
+      saveJSON(STORAGE_KEY_SETTINGS, settings);
+      closeModal("modalSettings");
+      startGame(1);
+    });
+
+    document.getElementById("btnResetStats").addEventListener("click", () => {
+      stats = { played: 0, won: 0, totalGuessesOnWin: 0, streak: 0 };
+      solvedGames = {};
+      saveJSON(STORAGE_KEY_STATS, stats);
+      saveJSON(STORAGE_KEY_SOLVED, solvedGames);
+      renderStatsModal();
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    // Dastlabki ishga tushirish
+    applyTheme(settings.theme || "dark");
+    // Agar backend.py dan ochilgan bo'lsa avtomatik serverga ulanishga harakat qiladi
+    if (window.location.protocol.startsWith("http") && window.location.port === "8000") {
+      connectToApi(window.location.origin);
+    } else if (settings.apiUrl) {
+      connectToApi(settings.apiUrl);
+    } else {
+      startGame(1);
+    }
+  </script>
+  <script>
+    // Oflayn ishlash uchun service worker (faqat http/https orqali ochilganda)
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service worker ro‘yxatdan o‘tmadi:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
