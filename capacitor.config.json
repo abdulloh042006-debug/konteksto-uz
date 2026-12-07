@@ -1,0 +1,8 @@
+{
+  "appId": "uz.konteksto.app",
+  "appName": "Konteksto UZ",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

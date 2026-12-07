@@ -1,7 +1,7 @@
 /* KONTEKSTO UZ — Service Worker
    Ilova fayllarini keshlab, oflayn ishlashni ta'minlaydi.
    Yangilanish chiqqanda CACHE_VERSION raqamini oshiring. */
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = `konteksto-uz-${CACHE_VERSION}`;
 
 const APP_SHELL = [

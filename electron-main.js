@@ -3,10 +3,11 @@ const path = require("path");
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 500,
-    height: 820,
+    width: 960,
+    height: 780,
     minWidth: 380,
-    minHeight: 620,
+    minHeight: 560,
+    center: true,
     autoHideMenuBar: true,
     title: "KONTEKSTO UZ",
     icon: path.join(__dirname, "www", "icon-512.png"),
