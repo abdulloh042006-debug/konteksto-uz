@@ -54,7 +54,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android API 37
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+        run: sdkmanager --install "platforms;android-37.0" "build-tools;36.0.0" "platform-tools" --channel=3
       - name: Install dependencies
         run: npm ci
       - name: Generate Android project
