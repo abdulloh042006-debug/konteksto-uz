@@ -1,12 +1,12 @@
 {
   "name": "konteksto-uz",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "KONTEKSTO UZ - o'zbekcha so'z topish o'yini",
   "author": "Konteksto UZ",
   "main": "electron-main.js",
   "scripts": {
     "start": "electron .",
-    "build-exe": "electron-builder --win nsis portable",
+    "build-exe": "electron-builder --win nsis portable --publish never",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
