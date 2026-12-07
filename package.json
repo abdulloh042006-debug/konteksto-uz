@@ -1,6 +1,6 @@
 {
   "name": "konteksto-uz",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "KONTEKSTO UZ - o'zbekcha so'z topish o'yini",
   "author": "Konteksto UZ",
   "main": "electron-main.js",
