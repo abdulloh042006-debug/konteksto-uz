@@ -1,6 +1,7 @@
 node_modules/
 dist/
 android/
+ios/
 *.log
 __pycache__/
 contexto_uz.db

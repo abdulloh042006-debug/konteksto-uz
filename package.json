@@ -1,6 +1,6 @@
 {
   "name": "konteksto-uz",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "KONTEKSTO UZ - o'zbekcha so'z topish o'yini",
   "author": "Konteksto UZ",
   "main": "electron-main.js",
@@ -10,12 +10,16 @@
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "build-apk": "cap sync android && cd android && gradlew.bat assembleDebug"
+    "build-apk": "cap sync android && cd android && gradlew.bat assembleDebug",
+    "ios:add": "cap add ios",
+    "ios:sync": "cap sync ios",
+    "ios:open": "cap open ios"
   },
   "devDependencies": {
     "@capacitor/android": "^9.1.0",
     "@capacitor/cli": "^9.1.0",
     "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
   },

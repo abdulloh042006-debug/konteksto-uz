@@ -1,34 +1,26 @@
 # KONTEKSTO UZ
 
-O'zbekcha so'z topish o'yini. Web/PWA, Android APK va Windows desktop versiyalari.
+O'zbekcha so'z topish o'yini. Web/PWA, Android, iOS va Windows versiyalari.
 
 ## Yuklab olish
 
-Eng so'nggi tayyor Android APK va Windows Setup fayllari:
+Android APK va Windows Setup/portable EXE:
 [GitHub Releases](https://github.com/abdulloh042006-debug/konteksto-uz/releases/latest)
+
+iOS: Apple signing sozlamalari berilganda iPhone uchun IPA ham Release'ga qo'shiladi. Signing kalitlari bo'lmasa, iOS Simulator buildi Actions artifact sifatida saqlanadi.
 
 ## Avtomatik build
 
-Har bir `main` push va qo'lda ishga tushirilgan workflow Windows installer hamda Android APK artifactlarini yaratadi.
-
-Yangi GitHub Release chiqarish uchun versiya tegi yuboring:
+Har bir `main` push va qo'lda ishga tushirilgan workflow Windows installer, Android APK va iOS Simulator buildini yaratadi. Versiya tegi yuborilganda tayyor distributivlar GitHub Release'ga qo'shiladi.
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.6
+git push origin v1.0.6
 ```
 
-GitHub Actions Android APK, Windows NSIS Setup va portable EXE fayllarini yig'ib, bitta Release sahifasiga biriktiradi.
+## Windows Setup
 
-## Lokal build
-
-### Talablar
-
-- Node.js 22 yoki yangiroq
-- Windows build uchun Windows
-- Android lokal build uchun Android Studio, Android SDK va JDK 21
-
-### Windows Setup
+Talab: Windows va Node.js 24 yoki yangiroq.
 
 ```bash
 npm ci
@@ -37,7 +29,9 @@ npm run build-exe
 
 Fayllar `dist/` ichida hosil bo'ladi.
 
-### Android APK
+## Android APK
+
+Talab: Android Studio, Android SDK va JDK 21.
 
 ```bash
 npm ci
@@ -45,9 +39,43 @@ npm run android:add
 npm run build-apk
 ```
 
-APK manzili: `android/app/build/outputs/apk/debug/app-debug.apk`.
+APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-Android papkasi build vaqtida Capacitor tomonidan yaratiladi va Git'ga kiritilmaydi. GitHub Actions uni har buildda avtomatik hosil qiladi.
+## iOS va iPhone
+
+iOS loyihasini tayyorlash va Xcode'da ochish uchun macOS, Xcode 27 va Node.js 24 kerak:
+
+```bash
+npm ci
+npm run ios:add
+npm run ios:sync
+npm run ios:open
+```
+
+iOS Simulator buildini GitHub Actions `xcode-27` runnerida yaratadi. Simulator ZIP faqat Xcode Simulator uchun; uni jismoniy iPhone'ga o'rnatib bo'lmaydi.
+
+**iPhone'ga o'rnatiladigan IPA** uchun Apple Developer imzo sertifikati va mos provisioning profile kerak. GitHub repository Settings → Secrets and variables → Actions bo'limiga quyidagi secrets'larni qo'shing:
+
+- `IOS_CERTIFICATE_BASE64`: Apple Distribution .p12 sertifikatining Base64 matni.
+- `IOS_CERTIFICATE_PASSWORD`: .p12 fayl paroli.
+- `IOS_PROVISION_PROFILE_BASE64`: App ID `uz.konteksto.app` uchun provisioning profile'ning Base64 matni.
+- `IOS_TEAM_ID`: Apple Developer Team ID.
+- `IOS_EXPORT_METHOD` (ixtiyoriy): `ad-hoc` (standart) yoki `app-store-connect`.
+
+Ad Hoc tarqatish uchun provisioning profile ichiga o'rnatiladigan iPhone UDID'lari oldindan ro'yxatga olingan bo'lishi kerak. TestFlight/App Store tarqatish uchun App Store Connect profilidan foydalaning. Apple distribution talablari: [Apple Developer](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/).
+
+Secrets'lar mavjud bo'lsa, workflow imzolangan `Konteksto-UZ.ipa` yaratib GitHub Actions artifactiga qo'shadi; versiya tegi orqali Release'ga ham qo'shadi. Secrets bo'lmasa, faqat Simulator artifacti yaratiladi.
+
+P12 va provisioning profile fayllarini Windows PowerShell'da Base64 matniga aylantirish:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\AppleDistribution.p12"))
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\Konteksto.mobileprovision"))
+```
+
+Ad Hoc IPA'ni o'rnatish uchun iPhone UDID'i provisioning profile ichida bo'lishi shart. TestFlight uchun App Store Connect distribution profile ishlatiladi.
+
+iOS platforma loyihasi build vaqtida Capacitor tomonidan yaratiladi; `ios/` papkasi Windows va Android kabi Git'ga kiritilmaydi.
 
 ## AI rejimi
 
