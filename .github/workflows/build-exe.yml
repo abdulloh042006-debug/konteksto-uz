@@ -2,7 +2,7 @@ name: Build Android APK, iOS app and Windows Setup
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -61,6 +61,35 @@ jobs:
         run: npx cap add android
       - name: Sync web app into Android
         run: npx cap sync android
+      - name: Apply Konteksto UZ Android launcher icons
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          for item in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            read -r density size <<< "$item"
+            mkdir -p "android/app/src/main/res/mipmap-$density"
+            convert www/icon-512.png -resize "${size}x${size}" "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+          done
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          mkdir -p android/app/src/main/res/values
+          cp www/icon-512.png android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          <resources>
+            <color name="ic_launcher_background">#0b1120</color>
+          </resources>
+          EOF
+          for icon_name in ic_launcher ic_launcher_round; do
+            cat > "android/app/src/main/res/mipmap-anydpi-v26/${icon_name}.xml" <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+          done
       - name: Set Android version from package
         run: |
           APP_VERSION=$(node -p "require('./package.json').version")
