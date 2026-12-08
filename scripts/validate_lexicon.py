@@ -21,11 +21,11 @@ def main():
     # original hand-curated RAW_LEXICON key order (including Uzbek g' forms).
     index_text = (ROOT / "www" / "index.html").read_text(encoding="utf-8")
     raw_start = index_text.find("const RAW_LEXICON = {")
-    raw_end = index_text.find("\\n    };", raw_start)
+    raw_end = index_text.find("\n    };", raw_start)
     if raw_start < 0 or raw_end < 0:
         raise SystemExit("RAW_LEXICON block not found in www/index.html")
     legacy_words = re.findall(
-        r'^\\s*"([^"]+)"\\s*:',
+        r'^\s*"([^"]+)"\s*:',
         index_text[raw_start:raw_end],
         flags=re.MULTILINE,
     )
