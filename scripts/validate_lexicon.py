@@ -16,6 +16,33 @@ def main():
     if not isinstance(entries, list):
         raise SystemExit("entries list missing")
     words = [str(x.get("word", "")) for x in entries]
+
+    # The first 649 entries must stay byte-for-byte aligned with the game's
+    # original hand-curated RAW_LEXICON key order (including Uzbek g' forms).
+    index_text = (ROOT / "www" / "index.html").read_text(encoding="utf-8")
+    raw_start = index_text.find("const RAW_LEXICON = {")
+    raw_end = index_text.find("\\n    };", raw_start)
+    if raw_start < 0 or raw_end < 0:
+        raise SystemExit("RAW_LEXICON block not found in www/index.html")
+    legacy_words = re.findall(
+        r'^\\s*"([^"]+)"\\s*:',
+        index_text[raw_start:raw_end],
+        flags=re.MULTILINE,
+    )
+    legacy_count = int(data.get("meta", {}).get("existing_base_count", 0))
+    if legacy_count != len(legacy_words):
+        raise SystemExit(
+            f"Legacy word count mismatch: metadata={legacy_count}, app={len(legacy_words)}"
+        )
+    if words[:legacy_count] != legacy_words:
+        for index, (expected, actual) in enumerate(zip(legacy_words, words[:legacy_count])):
+            if expected != actual:
+                raise SystemExit(
+                    f"Legacy lexicon order/spelling mismatch at #{index + 1}: "
+                    f"app={expected!r}, JSON={actual!r}"
+                )
+        raise SystemExit("Legacy lexicon and JSON order differ")
+
     duplicates = [w for w, n in Counter(words).items() if n > 1]
     invalid = [w for w in words if not VALID_WORD.fullmatch(w)]
     kinds = Counter(x.get("type") for x in entries)
@@ -34,7 +61,7 @@ def main():
         raise SystemExit(f"Missing dialect region/literary equivalent: {missing_dialect_fields[:10]}")
     if len(entries) != 2463:
         raise SystemExit(f"Expected 2463 entries, got {len(entries)}")
-    print("OK: 2,463 unique words; 2,275 literary; 188 dialect; no duplicates or spelling errors.")
+    print("OK: 2,463 unique words; 2,275 literary; 188 dialect; zero duplicates; legacy 649-word order matches the app.")
     return 0
 
 
