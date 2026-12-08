@@ -6,6 +6,8 @@ on:
     paths:
       - "www/**"
       - ".github/workflows/deploy-pages.yml"
+      - "scripts/build_semantic_vectors.py"
+      - "scripts/requirements-semantic-vectors.txt"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore generated vectors and model cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface/hub
+            www/semantic-vectors.js
+          key: ${{ runner.os }}-konteksto-semantic-v1-${{ hashFiles('www/lexicon-data.json', 'scripts/build_semantic_vectors.py', 'scripts/requirements-semantic-vectors.txt') }}
+      - name: Generate vectors when cache is missing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if python scripts/build_semantic_vectors.py --check; then
+            echo "Using cached semantic vectors."
+          else
+            python -m pip install --upgrade pip
+            python -m pip install -r scripts/requirements-semantic-vectors.txt
+            python scripts/build_semantic_vectors.py
+          fi
+          python scripts/build_semantic_vectors.py --check
       - name: Check PWA files
         run: |
           set -euo pipefail
@@ -33,7 +58,15 @@ jobs:
           test -s www/icon-192.png
           test -s www/icon-512.png
           test -s www/icon-maskable-512.png
+          test -s www/semantic-vectors.js
           touch www/.nojekyll
+      - name: Upload semantic vectors for deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: konteksto-semantic-vectors
+          path: www/semantic-vectors.js
+          if-no-files-found: error
+          retention-days: 2
 
   deploy:
     name: Publish GitHub Pages site
@@ -46,6 +79,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download offline semantic vectors
+        uses: actions/download-artifact@v4
+        with:
+          name: konteksto-semantic-vectors
+          path: www
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload static website
