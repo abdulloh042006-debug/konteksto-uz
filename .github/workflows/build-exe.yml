@@ -12,12 +12,55 @@ permissions:
   contents: write
 
 jobs:
+  generate-semantic-vectors:
+    name: Generate offline multilingual semantic vectors
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore generated vectors and model cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface/hub
+            www/semantic-vectors.js
+          key: ${{ runner.os }}-konteksto-semantic-v1-${{ hashFiles('www/lexicon-data.json', 'scripts/build_semantic_vectors.py', 'scripts/requirements-semantic-vectors.txt') }}
+      - name: Generate vectors when cache is missing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if python scripts/build_semantic_vectors.py --check; then
+            echo "Using cached semantic vectors."
+          else
+            python -m pip install --upgrade pip
+            python -m pip install -r scripts/requirements-semantic-vectors.txt
+            python scripts/build_semantic_vectors.py
+          fi
+          python scripts/build_semantic_vectors.py --check
+      - name: Upload semantic vectors for platform builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: konteksto-semantic-vectors
+          path: www/semantic-vectors.js
+          if-no-files-found: error
+          retention-days: 2
+
   validate-lexicon:
+    needs: generate-semantic-vectors
     name: Validate Uzbek lexicon and app syntax
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download offline semantic vectors
+        uses: actions/download-artifact@v4
+        with:
+          name: konteksto-semantic-vectors
+          path: www
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -29,6 +72,7 @@ jobs:
       - name: Validate curated lexicon
         run: |
           python scripts/build_lexicon_assets.py --check
+          python scripts/build_semantic_vectors.py --check
           python scripts/validate_lexicon.py
       - name: Validate Python and JavaScript syntax
         run: |
@@ -38,10 +82,16 @@ jobs:
 
   build-windows:
     name: Build Windows installer
+    needs: generate-semantic-vectors
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download offline semantic vectors
+        uses: actions/download-artifact@v4
+        with:
+          name: konteksto-semantic-vectors
+          path: www
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -61,10 +111,16 @@ jobs:
 
   build-android:
     name: Build Android APK
+    needs: generate-semantic-vectors
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download offline semantic vectors
+        uses: actions/download-artifact@v4
+        with:
+          name: konteksto-semantic-vectors
+          path: www
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -139,12 +195,18 @@ jobs:
 
   build-ios:
     name: Build iOS app (Xcode 27)
+    needs: generate-semantic-vectors
     runs-on: xcode-27
     outputs:
       ipa_available: ${{ steps.signing-check.outputs.enabled }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download offline semantic vectors
+        uses: actions/download-artifact@v4
+        with:
+          name: konteksto-semantic-vectors
+          path: www
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
