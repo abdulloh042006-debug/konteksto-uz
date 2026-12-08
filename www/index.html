@@ -1113,6 +1113,15 @@
         </div>
 
         <div class="setting-row">
+          <label for="wordModeSelect">Lug‘at rejimi</label>
+          <select class="setting-input" id="wordModeSelect">
+            <option value="adabiy">Adabiy o‘zbek tili — 2 275 so‘z</option>
+            <option value="all">Adabiy til + hududiy shevalar — 2 463 so‘z</option>
+          </select>
+          <p style="font-size:0.8rem;">Sheva rejimida Xorazm, Vodiy, Toshkent, Buxoro–Samarqand va Qashqadaryo–Surxondaryo hududlaridagi 188 ta so‘z ham qo‘shiladi. Yangi so‘zlarning oflayn yaqinligi mavzu toifalari bo‘yicha baholanadi; server rejimida ko‘p tilli embedding modeli ishlaydi.</p>
+        </div>
+
+        <div class="setting-row">
           <label>AI Dvigatel rejimi</label>
           <p style="font-size:0.8rem;">
             <strong>Oflayn AI</strong> — internet va serversiz (APK/EXE uchun) darhol ishlaydi.<br />
@@ -1150,6 +1159,7 @@
     </div>
   </div>
 
+  <script src="./lexicon-data.js"></script>
   <script>
     /*************************************************************************
      * 1. O'ZBEK TILI NLP MODULI (KIRILL -> LOTIN + QO'SHIMCHALAR STEMMERI)
@@ -2000,8 +2010,88 @@
       { id: 20, secret: "kelajak", title: "O‘yin #20" }
     ];
 
-    const ALL_WORDS = Object.keys(RAW_LEXICON);
-    const VALID_WORD_SET = new Set(ALL_WORDS);
+
+    // Extended curated Uzbek lexicon: literary words are default; dialects are optional.
+    const EXTENDED_LEXICON = window.KONTEKSTO_LEXICON || { entries: [] };
+    const CATEGORY_SEMANTIC_VECTORS = {
+      his_tuygular_va_psixologiya: "tuygu:10,fikr:8,inson:7,hayot:5",
+      harakat_va_fellar: "harakat:10,ish:8,hayot:7,inson:5,sport:3",
+      jamiyat_va_muloqot: "jamiyat:10,muloqot:9,inson:7,til:5",
+      harbiy_va_xavfsizlik: "huquq:7,jamiyat:8,kuch:8,ish:5",
+      tabiat_ekologiya_va_geologiya: "tabiat:10,geografiya:7,hayot:6",
+      osimliklar_va_hayvonot: "osimlik:10,hayvon:10,tabiat:8,hayot:5",
+      uy_rozgor_va_buyumlar: "uy:10,buyum:9,mebel:6,oila:5",
+      kiyim_va_tashqi_korinish: "kiyim:10,mato:9,buyum:6,inson:5",
+      taomlar_va_ichimliklar: "oziq:10,oshxona:9,ovqat_milliy:7,ichimlik:6",
+      fan_texnika_va_muhandislik: "fan:10,texno:9,bilim:8,elektronika:5",
+      iqtisodiyot_va_savdo: "iqtisod:10,savdo:8,biznes:7,ish:6,jamiyat:5",
+      transport_va_infratuzilma: "transport:10,shahar:8,harakat:7,texno:6",
+      din_falsafa_va_manaviyat: "fikr:10,madaniyat:7,tuygu:6,jamiyat:5,tarix:4",
+      tana_va_salomatlik: "tana:10,sogliq:10,inson:8,hayot:6",
+      vaqt_olchov_va_shakl: "vaqt:10,hayot:6,fan:5,fikr:4",
+      sifatlar_va_holatlar: "sifat_holat:10,fikr:7,tuygu:7,inson:5"
+    };
+    const DIALECT_CATEGORY_VECTORS = {
+      harakat: "harakat:10,ish:8,hayot:7,inson:5",
+      holat: "sifat_holat:10,hayot:6,fikr:5",
+      sifat: "sifat_holat:10,fikr:7,tuygu:6",
+      hayvonot: "hayvon:10,tabiat:8,hayot:5",
+      taom: "oziq:10,oshxona:9,ovqat_milliy:7",
+      uy_rozgor: "uy:10,buyum:9,mebel:7",
+      oila: "oila:10,inson:8,tuygu:6",
+      kasb: "kasb:10,ish:9,jamiyat:6",
+      savol: "til:10,muloqot:9,fikr:6",
+      muloqot: "muloqot:10,til:9,jamiyat:6",
+      olmosh: "til:10,muloqot:8,inson:6",
+      meva: "meva:10,oziq:8,osimlik:7",
+      shahar: "shahar:10,geografiya:7,jamiyat:5",
+      vaqt: "vaqt:10,hayot:6",
+      tabiat: "tabiat:10,hayot:7,geografiya:5",
+      miqdor: "fan:7,iqtisod:6,vaqt:5",
+      undov: "muloqot:8,tuygu:8,til:6",
+      marosim: "madaniyat:9,oila:7,bayram:8",
+      hunarmand: "hunarmand:10,ish:7,buyum:6",
+      sport: "sport:10,harakat:8,sogliq:6",
+      musiqa: "musiqa:10,sanat:8,tovush:7",
+      sabzavot: "sabzavot:10,oziq:8,osimlik:7",
+      tana: "tana:10,sogliq:8,inson:7",
+      iqtisod: "iqtisod:10,savdo:8,ish:6",
+      ravish: "harakat:7,sifat_holat:6,hayot:5",
+      jamiyat: "jamiyat:10,inson:8,muloqot:6",
+      madaniyat: "madaniyat:10,sanat:7,til:6",
+      kiyim: "kiyim:10,mato:8,buyum:6",
+      transport: "transport:10,shahar:8,harakat:6",
+      inson: "inson:10,tuygu:6,hayot:6",
+      sanat: "sanat:10,madaniyat:8,musiqa:5"
+    };
+    const DIALECT_RAW_LEXICON = {};
+    const DIALECT_INFO_BY_WORD = new Map();
+    for (const item of EXTENDED_LEXICON.entries || []) {
+      const word = normalizeUzbekWord(item.word || "");
+      if (!/^[a-z']+$/.test(word)) continue;
+      if (item.type === "adabiy") {
+        // Preserve all previously hand-tuned vectors.
+        if (!RAW_LEXICON[word]) RAW_LEXICON[word] =
+          CATEGORY_SEMANTIC_VECTORS[item.category] || "inson:6,hayot:5,fikr:3";
+      } else if (item.type === "sheva") {
+        const literary = normalizeUzbekWord(item.literary_uz || "");
+        DIALECT_RAW_LEXICON[word] =
+          RAW_LEXICON[literary] ||
+          DIALECT_CATEGORY_VECTORS[item.category] ||
+          CATEGORY_SEMANTIC_VECTORS.harakat_va_fellar;
+        DIALECT_INFO_BY_WORD.set(word, item);
+      }
+    }
+    const DIALECT_REGION_LABELS = {
+      xorazm: "Xorazm",
+      vodiy: "Vodiy",
+      toshkent: "Toshkent",
+      buxoro_samarqand: "Buxoro–Samarqand",
+      qashqadaryo_surxondaryo: "Qashqadaryo–Surxondaryo"
+    };
+
+    let ALL_WORDS = Object.keys(RAW_LEXICON);
+    const VALID_WORD_SET = new Set();
     const VECTORS = {};
 
     function buildSemanticVectors() {
@@ -2072,8 +2162,6 @@
       return { rankMap, ordered, total: ordered.length };
     }
 
-    buildSemanticVectors();
-
     /*************************************************************************
      * 3. O'YIN HOLATI (STATE) VA SAQLASH (LOCALSTORAGE)
      *************************************************************************/
@@ -2081,7 +2169,22 @@
     const STORAGE_KEY_SOLVED = "konteksto_uz_solved_v1";
     const STORAGE_KEY_SETTINGS = "konteksto_uz_settings_v1";
 
-    let settings = loadJSON(STORAGE_KEY_SETTINGS, { theme: "dark", apiUrl: "" });
+    let settings = loadJSON(STORAGE_KEY_SETTINGS, { theme: "dark", apiUrl: "", wordMode: "adabiy" });
+    settings.wordMode = settings.wordMode === "all" ? "all" : "adabiy";
+
+    function applyWordMode(mode) {
+      const selectedMode = mode === "all" ? "all" : "adabiy";
+      for (const word of Object.keys(DIALECT_RAW_LEXICON)) delete RAW_LEXICON[word];
+      if (selectedMode === "all") Object.assign(RAW_LEXICON, DIALECT_RAW_LEXICON);
+      ALL_WORDS = Object.keys(RAW_LEXICON);
+      VALID_WORD_SET.clear();
+      for (const word of ALL_WORDS) VALID_WORD_SET.add(word);
+      for (const key of Object.keys(VECTORS)) delete VECTORS[key];
+      buildSemanticVectors();
+      settings.wordMode = selectedMode;
+    }
+
+    applyWordMode(settings.wordMode);
     let stats = loadJSON(STORAGE_KEY_STATS, { played: 0, won: 0, totalGuessesOnWin: 0, streak: 0 });
     let solvedGames = loadJSON(STORAGE_KEY_SOLVED, {});
 
@@ -2137,6 +2240,7 @@
     const elEngineDot = document.getElementById("engineDot");
     const elEngineText = document.getElementById("engineText");
     const elApiUrlInput = document.getElementById("apiUrlInput");
+    const elWordModeSelect = document.getElementById("wordModeSelect");
 
     let feedbackTimer = null;
     function showFeedback(message, type = "info") {
@@ -2190,6 +2294,17 @@
         badge.className = "guess-badge";
         badge.textContent = "💡 maslahat";
         wordSpan.appendChild(badge);
+      }
+
+      const dialectInfo = DIALECT_INFO_BY_WORD.get(item.word);
+      if (dialectInfo) {
+        const regionLabel = DIALECT_REGION_LABELS[dialectInfo.region] || dialectInfo.region || "Sheva";
+        const dialectBadge = document.createElement("span");
+        dialectBadge.className = "guess-badge";
+        dialectBadge.textContent = "🗣️ " + regionLabel;
+        wordSpan.appendChild(dialectBadge);
+        wordSpan.title = "Adabiy tilda: " + (dialectInfo.literary_uz || "—") +
+          (dialectInfo.meaning ? "\n" + dialectInfo.meaning : "");
       }
 
       const rankSpan = document.createElement("span");
@@ -2270,21 +2385,29 @@
       state.gaveUp = false;
       elFeedback.classList.remove("show");
 
-      if (state.useApi && !customSecret) {
+      const featured = customSecret ? null :
+        (FEATURED_GAMES.find((g) => g.id === gameId) || FEATURED_GAMES[0]);
+      const selectedSecret = customSecret || featured.secret;
+
+      if (state.useApi) {
         try {
-          const res = await fetch(`${settings.apiUrl}/api/game/${gameId}`);
-          if (!res.ok) throw new Error("Server javob bermadi");
+          const res = await fetch(`${settings.apiUrl}/api/game/start`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ secret_word: selectedSecret, word_mode: settings.wordMode || "adabiy" })
+          });
           const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Server yangi o‘yinni yarata olmadi");
           state.gameId = data.game_id;
           state.gameLabel = `AI #${data.game_id}`;
           state.totalWords = data.total_words;
           state.secret = "";
-          state.isRandom = false;
+          state.isRandom = Boolean(customSecret);
           renderGame();
           elWordInput.focus();
           return;
-        } catch {
-          showFeedback("AI serverga ulanib bo‘lmadi. Oflayn AI rejimiga o‘tildi.", "error");
+        } catch (error) {
+          showFeedback("Server rejimi ishlamadi; oflayn rejimga o'tildi. " + error.message, "error");
           setOfflineMode();
         }
       }
@@ -2295,10 +2418,9 @@
         state.secret = customSecret;
         state.isRandom = true;
       } else {
-        const found = FEATURED_GAMES.find((g) => g.id === gameId) || FEATURED_GAMES[0];
-        state.gameId = found.id;
-        state.gameLabel = `#${found.id}`;
-        state.secret = found.secret;
+        state.gameId = featured.id;
+        state.gameLabel = `#${featured.id}`;
+        state.secret = featured.secret;
         state.isRandom = false;
       }
 
@@ -2678,10 +2800,12 @@
     });
     document.getElementById("btnSettings").addEventListener("click", () => {
       elApiUrlInput.value = settings.apiUrl || "http://localhost:8000";
+      elWordModeSelect.value = settings.wordMode;
       openModal("modalSettings");
     });
     document.getElementById("engineStatusBtn").addEventListener("click", () => {
       elApiUrlInput.value = settings.apiUrl || "http://localhost:8000";
+      elWordModeSelect.value = settings.wordMode;
       openModal("modalSettings");
     });
 
@@ -2694,6 +2818,18 @@
       saveJSON(STORAGE_KEY_SETTINGS, settings);
       closeModal("modalSettings");
       startGame(1);
+    });
+    elWordModeSelect.addEventListener("change", () => {
+      const nextMode = elWordModeSelect.value === "all" ? "all" : "adabiy";
+      if (nextMode === settings.wordMode) return;
+      settings.wordMode = nextMode;
+      saveJSON(STORAGE_KEY_SETTINGS, settings);
+      applyWordMode(nextMode);
+      closeModal("modalSettings");
+      startGame(1);
+      showFeedback(nextMode === "all"
+        ? "Adabiy lug‘at va 188 ta hududiy sheva so‘zi yoqildi."
+        : "Faqat adabiy o‘zbek tili lug‘ati yoqildi.", "success");
     });
 
     document.getElementById("btnResetStats").addEventListener("click", () => {
