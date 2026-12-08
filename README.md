@@ -77,6 +77,17 @@ Ad Hoc IPA'ni o'rnatish uchun iPhone UDID'i provisioning profile ichida bo'lishi
 
 iOS platforma loyihasi build vaqtida Capacitor tomonidan yaratiladi; `ios/` papkasi Windows va Android kabi Git'ga kiritilmaydi.
 
+## GitHub Pages va brauzer orqali foydalanish
+
+Konteksto UZ veb-ilovasi `www/` ichida. GitHub Pages workflow shu papkani sayt sifatida chiqaradi:
+
+- Sayt manzili: https://abdulloh042006-debug.github.io/konteksto-uz/
+- Android va iPhone: Chrome/Safari orqali ochib, **Add to Home Screen / Bosh ekranga qo‘shish** bilan PWA sifatida o‘rnatish mumkin.
+- Windows va boshqa kompyuterlar: brauzer orqali to‘g‘ridan-to‘g‘ri ishlaydi.
+- Asosiy o‘yin oflayn rejimni qo‘llaydi; AI server rejimi uchun Sozlamalar ichida alohida API manzili kerak.
+
+Birinchi marta GitHub Pages'ni yoqish uchun repository **Settings → Pages → Build and deployment → Source → GitHub Actions** tanlanishi kerak. Keyingi `main` pushlar saytni avtomatik yangilaydi.
+
 ## AI rejimi
 
 Ilova oflayn o'yin rejimini qo'llab-quvvatlaydi. To'liq Python AI server rejimi uchun `backend.py` alohida serverda ishga tushirilishi va ilovaning Sozlamalar bo'limida API manzili ko'rsatilishi kerak.
