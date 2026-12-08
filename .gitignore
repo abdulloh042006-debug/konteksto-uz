@@ -6,3 +6,4 @@ ios/
 __pycache__/
 contexto_uz.db
 embeddings.npy
+www/semantic-vectors.js
