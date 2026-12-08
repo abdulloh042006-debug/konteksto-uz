@@ -98,3 +98,17 @@ Ilova oflayn o'yin rejimini qo'llab-quvvatlaydi. To'liq Python AI server rejimi 
 Offline ilovada 2 275 ta adabiy o'zbekcha so'z bor. Sozlamalardan sheva rejimini yoqsangiz Xorazm, Vodiy, Toshkent, Buxoro–Samarqand va Qashqadaryo–Surxondaryo hududlarining 188 ta so'zi ham qo'shilib, jami 2 463 ta so'z bilan o'ynash mumkin. Sheva so'zlar hududi va adabiy muqobili bilan ko'rsatiladi.
 
 Batafsil: [docs/UZBEK_LEXICON.md](docs/UZBEK_LEXICON.md).
+
+
+## Offline semantik reyting
+
+Oflayn o'yin endi keng mavzu kategoriyalarini so'z ma'nosining o'rnida ishlatmaydi. GitHub Actions bir marta `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` modeli bilan 2 463 ta lug'at yozuvi uchun normalizatsiyalangan embeddinglar yaratadi. Siqilgan vektorlar PWA, Android, iOS Simulator va Windows buildlariga qo'shiladi; o'yin paytida internet yoki backend talab qilinmaydi.
+
+Vektorlarni qo'lda yaratish uchun Python va `scripts/requirements-semantic-vectors.txt` ni o'rnating, so'ng:
+
+```bash
+python scripts/build_semantic_vectors.py
+python scripts/build_semantic_vectors.py --check
+```
+
+Oflayn reyting shu modelning vektorlaridan cosine similarity hisoblaydi. Python backend ham ayni modeldan foydalanadi, shuning uchun ikkala rejim bir xil semantik tayanchga ega bo'ladi.

@@ -54,3 +54,19 @@ Chuqur Wikipedia korpusi uchun --full-wiki va zarur bo'lsa --full-wiktionary par
 Keltirilgan adabiy lug'atdagi 1 626 yangi yozuvning meaning qiymati manba faylda bo'sh bo'lgan. Ular uchun ta'rif to'qib chiqarilmadi. Sheva yozuvlarida mavjud literary_uz va izohlar saqlangan.
 
 Hozirgi paketda tashqi internet korpusidan yangi 50–100 mingta so'z import qilinmagan; bu collector vositasi bilan keyin alohida bajariladigan ish.
+
+
+## Offline semantik embeddinglar
+
+Oldingi offline reytingda 1 626 ta yangi adabiy so'z va shevalar faqat mavzu kategoriyasi vektoriga ega edi. Shu kategoriyadagi, lekin ma'nosi boshqa so'zlar tasodifiy ravishda yuqori o'rinlarda chiqishi mumkin edi. Bu usul endi asosiy reyting uchun ishlatilmaydi.
+
+GitHub Actions `scripts/build_semantic_vectors.py` orqali backend bilan bir xil `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` modelidan foydalanib barcha 2 463 ta so'zning vektorlarini yaratadi. Natija int8 formatida siqilib `www/semantic-vectors.js` ga yoziladi va PWA/Android/iOS/Windows buildlariga qo'shiladi. Foydalanuvchi qurilmasida modelni yuklab olish shart emas.
+
+Yaratish va tekshirish:
+```bash
+python -m pip install -r scripts/requirements-semantic-vectors.txt
+python scripts/build_semantic_vectors.py
+python scripts/build_semantic_vectors.py --check
+```
+
+Model bir so'zli kirishlar bo'yicha semantik yaqinlikni baholaydi; bu inson tahrir qilgan sinonimlar lug'ati emas. Ba'zi nozik kontekstlarda xato bo'lishi mumkin, ammo keng kategoriya vektoriga qaraganda so'zlararo mazmuniy o'xshashlikni ancha nozik farqlaydi.

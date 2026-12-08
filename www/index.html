@@ -1160,6 +1160,7 @@
   </div>
 
   <script src="./lexicon-data.js"></script>
+  <script src="./semantic-vectors.js"></script>
   <script>
     /*************************************************************************
      * 1. O'ZBEK TILI NLP MODULI (KIRILL -> LOTIN + QO'SHIMCHALAR STEMMERI)
@@ -2094,8 +2095,42 @@
     const VALID_WORD_SET = new Set();
     const VECTORS = {};
 
+
+    // Precomputed multilingual sentence embeddings make offline ranks semantic,
+    // rather than assigning one identical vector to every word in a broad category.
+    const DENSE_SEMANTIC_VECTORS = (() => {
+      const source = window.KONTEKSTO_SEMANTIC_VECTORS;
+      if (!source || !Array.isArray(source.words) || !source.dimensions || !source.data) return null;
+      try {
+        const binary = atob(source.data);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const values = new Int8Array(bytes.buffer);
+        const dimensions = Number(source.dimensions);
+        if (values.length !== source.words.length * dimensions) return null;
+
+        const index = new Map();
+        const norms = new Float32Array(source.words.length);
+        for (let row = 0; row < source.words.length; row++) {
+          index.set(source.words[row], row);
+          let normSq = 0;
+          const offset = row * dimensions;
+          for (let col = 0; col < dimensions; col++) {
+            const value = values[offset + col];
+            normSq += value * value;
+          }
+          norms[row] = Math.sqrt(normSq) || 1;
+        }
+        return { index, values, norms, dimensions, model: source.model };
+      } catch (error) {
+        console.warn("Offline semantik model yuklanmadi:", error);
+        return null;
+      }
+    })();
+
     function buildSemanticVectors() {
       for (const word of ALL_WORDS) {
+        if (DENSE_SEMANTIC_VECTORS && DENSE_SEMANTIC_VECTORS.index.has(word)) continue;
         const vec = {};
         const pairs = RAW_LEXICON[word].split(",");
         for (const p of pairs) {
@@ -2119,13 +2154,29 @@
 
     function cosineSimilarity(w1, w2) {
       if (w1 === w2) return 1.0;
+
+      const dense = DENSE_SEMANTIC_VECTORS;
+      if (dense) {
+        const row1 = dense.index.get(w1);
+        const row2 = dense.index.get(w2);
+        if (row1 !== undefined && row2 !== undefined) {
+          const offset1 = row1 * dense.dimensions;
+          const offset2 = row2 * dense.dimensions;
+          let dot = 0;
+          for (let col = 0; col < dense.dimensions; col++) {
+            dot += dense.values[offset1 + col] * dense.values[offset2 + col];
+          }
+          return dot / (dense.norms[row1] * dense.norms[row2]);
+        }
+      }
+
+      // Safe fallback for developer-added words missing from the generated model.
       const v1 = VECTORS[w1];
       const v2 = VECTORS[w2];
+      if (!v1 || !v2) return 0;
       let dot = 0;
       for (const k in v1.map) {
-        if (v2.map[k] !== undefined) {
-          dot += v1.map[k] * v2.map[k];
-        }
+        if (v2.map[k] !== undefined) dot += v1.map[k] * v2.map[k];
       }
       return dot / (v1.norm * v2.norm);
     }
@@ -2182,6 +2233,12 @@
       for (const key of Object.keys(VECTORS)) delete VECTORS[key];
       buildSemanticVectors();
       settings.wordMode = selectedMode;
+    }
+
+    if (!DENSE_SEMANTIC_VECTORS) {
+      console.warn("Offline semantic vectors are missing. Category-based fallback is active.");
+    } else {
+      console.info("Offline semantic model:", DENSE_SEMANTIC_VECTORS.model);
     }
 
     applyWordMode(settings.wordMode);
