@@ -79,6 +79,7 @@ jobs:
           python -m py_compile backend.py scripts/*.py
           python scripts/check_frontend_syntax.py
           node --check www/lexicon-data.js
+          node --check www/semantic-vectors.js
 
   build-windows:
     name: Build Windows installer
