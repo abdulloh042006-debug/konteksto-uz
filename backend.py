@@ -17,7 +17,10 @@ Ishga tushirish:
 """
 
 import argparse
+import hashlib
+import json
 import os
+import random
 import re
 import sqlite3
 import sys
@@ -43,9 +46,10 @@ DATA_DIR = Path(__file__).resolve().parent
 
 DB_PATH = DATA_DIR / "contexto_uz.db"
 WORDS_FILE = DATA_DIR / "uzbek_words.txt"
-EMBEDDINGS_CACHE = DATA_DIR / "embeddings.npy"
+EMBEDDINGS_CACHE = DATA_DIR / "embeddings.npy"  # Legacy cache path; mode caches are separate.
 WWW_DIR = BASE_DIR / "www"
 INDEX_HTML_PATH = WWW_DIR / "index.html"
+LEXICON_DATA_FILE = WWW_DIR / "lexicon-data.json"
 
 # Model tanlovi: tezlik uchun MiniLM, eng yuqori aniqlik uchun intfloat/multilingual-e5-large
 MODEL_NAME = os.getenv(
@@ -168,10 +172,14 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             secret_word TEXT NOT NULL,
             created_date TEXT NOT NULL,
-            total_words INTEGER NOT NULL
+            total_words INTEGER NOT NULL,
+            word_mode TEXT NOT NULL DEFAULT 'adabiy'
         )
         """
     )
+    game_columns = {row["name"] for row in cur.execute("PRAGMA table_info(games)").fetchall()}
+    if "word_mode" not in game_columns:
+        cur.execute("ALTER TABLE games ADD COLUMN word_mode TEXT NOT NULL DEFAULT 'adabiy'")
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS rankings (
@@ -192,10 +200,26 @@ def init_db():
 # ==============================================================================
 # AI EMBEDDING ENGINE (HUGGING FACE SENTENCE-TRANSFORMERS)
 # ==============================================================================
-def ensure_wordlist() -> List[str]:
-    if not WORDS_FILE.exists():
-        WORDS_FILE.write_text("\n".join(STARTER_UZBEK_WORDS), encoding="utf-8")
-    raw_lines = WORDS_FILE.read_text(encoding="utf-8").splitlines()
+def normalize_word_mode(word_mode: str) -> str:
+    return "all" if str(word_mode).lower() == "all" else "adabiy"
+
+
+def ensure_wordlist(word_mode: str = "adabiy") -> List[str]:
+    """Starter and curated app words; dialect entries remain opt-in."""
+    mode = normalize_word_mode(word_mode)
+    raw_lines = list(STARTER_UZBEK_WORDS)
+    if WORDS_FILE.exists():
+        raw_lines.extend(WORDS_FILE.read_text(encoding="utf-8", errors="ignore").splitlines())
+
+    if LEXICON_DATA_FILE.exists():
+        try:
+            payload = json.loads(LEXICON_DATA_FILE.read_text(encoding="utf-8"))
+            for item in payload.get("entries", []):
+                if item.get("type") == "adabiy" or (mode == "all" and item.get("type") == "sheva"):
+                    raw_lines.append(item.get("word", ""))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[OGOHLANTIRISH] Kengaytirilgan lug'at o'qilmadi: {exc}")
+
     seen = set()
     words = []
     for line in raw_lines:
@@ -206,72 +230,66 @@ def ensure_wordlist() -> List[str]:
     return words
 
 
-def load_or_compute_embeddings(words: List[str]) -> np.ndarray:
-    """
-    Barcha so'zlarning vektorlarini bir marta hisoblab embeddings.npy ga saqlaydi.
-    Keyingi safar 30 000 so'z uchun yangi o'yin 0.5 soniyadan tez yaratiladi!
-    """
-    if EMBEDDINGS_CACHE.exists():
-        emb = np.load(EMBEDDINGS_CACHE)
-        if emb.shape[0] == len(words):
-            return emb
+def load_or_compute_embeddings(words: List[str], word_mode: str = "adabiy") -> np.ndarray:
+    """Cache embeddings by selected word mode and exact vocabulary hash."""
+    mode = normalize_word_mode(word_mode)
+    signature = hashlib.sha256("\n".join(words).encode("utf-8")).hexdigest()
+    cache_path = DATA_DIR / f"embeddings_{mode}.npy"
+    signature_path = DATA_DIR / f"embeddings_{mode}.sha256"
+
+    if cache_path.exists() and signature_path.exists():
+        try:
+            cached_signature = signature_path.read_text(encoding="ascii").strip()
+            emb = np.load(cache_path, allow_pickle=False)
+            if cached_signature == signature and emb.ndim == 2 and emb.shape[0] == len(words):
+                return emb
+        except (OSError, ValueError):
+            pass
 
     print(f"[AI] Model yuklanmoqda: {MODEL_NAME} ...")
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(MODEL_NAME)
     texts = [f"passage: {w}" for w in words] if "e5" in MODEL_NAME.lower() else words
-
-    print(f"[AI] {len(words)} ta o'zbekcha so'z vektorga aylantirilmoqda...")
-    emb = model.encode(
-        texts,
-        batch_size=128,
-        show_progress_bar=True,
-        normalize_embeddings=True,
-    )
-    emb = np.asarray(emb, dtype=np.float32)
-    np.save(EMBEDDINGS_CACHE, emb)
-    print(f"[AI] Vektorlar saqlandi: {EMBEDDINGS_CACHE}")
+    print(f"[AI] {len(words)} ta so'z ({mode}) vektorga aylantirilmoqda...")
+    emb = model.encode(texts,batch_size=128,show_progress_bar=True,normalize_embeddings=True)
+    emb = np.asarray(emb,dtype=np.float32)
+    np.save(cache_path,emb)
+    signature_path.write_text(signature,encoding="ascii")
+    print(f"[AI] Vektorlar saqlandi: {cache_path}")
     return emb
 
 
-def create_game_with_ai(secret_word: str) -> int:
-    words = ensure_wordlist()
-    secret = normalize_uzbek(secret_word)
+def create_game_with_ai(secret_word: Optional[str] = None, word_mode: str = "adabiy") -> int:
+    mode = normalize_word_mode(word_mode)
+    words = ensure_wordlist(mode)
+    if not words:
+        raise ValueError("Tanlangan lug'at rejimida so'z topilmadi.")
+    secret = random.choice(words) if secret_word is None else normalize_uzbek(secret_word)
     if secret not in words:
-        words.append(secret)
-        WORDS_FILE.write_text("\n".join(words), encoding="utf-8")
-        if EMBEDDINGS_CACHE.exists():
-            EMBEDDINGS_CACHE.unlink()
+        raise ValueError(f"'{secret}' so'zi tanlangan lug'at rejimida mavjud emas.")
 
-    embeddings = load_or_compute_embeddings(words)
+    embeddings = load_or_compute_embeddings(words,mode)
     secret_idx = words.index(secret)
-    secret_vec = embeddings[secret_idx]
-
-    # Kosinus o'xshashligi (vektorlar L2-normallashgan bo'lgani uchun dot product = cosine)
-    sims = embeddings @ secret_vec
-    sims[secret_idx] = 2.0  # Yashirin so'z har doim #1 bo'lishi uchun
+    sims = embeddings @ embeddings[secret_idx]
+    sims[secret_idx] = 2.0
     order = np.argsort(-sims)
 
     conn = get_db()
     cur = conn.cursor()
     cur.execute(
-        "INSERT INTO games (secret_word, created_date, total_words) VALUES (?, ?, ?)",
-        (secret, date.today().isoformat(), len(words)),
+        "INSERT INTO games (secret_word, created_date, total_words, word_mode) VALUES (?, ?, ?, ?)",
+        (secret,date.today().isoformat(),len(words),mode),
     )
     game_id = cur.lastrowid
-
     rows = [
-        (game_id, words[idx], rank, float(min(1.0, max(-1.0, sims[idx]))))
-        for rank, idx in enumerate(order, start=1)
+        (game_id,words[idx],rank,float(min(1.0,max(-1.0,sims[idx]))))
+        for rank,idx in enumerate(order,start=1)
     ]
-    cur.executemany(
-        "INSERT INTO rankings (game_id, word, rank, similarity) VALUES (?, ?, ?, ?)",
-        rows,
-    )
+    cur.executemany("INSERT INTO rankings (game_id, word, rank, similarity) VALUES (?, ?, ?, ?)",rows)
     conn.commit()
     conn.close()
-    print(f"[OK] O'yin #{game_id} yaratildi! Yashirin so'z: {secret} ({len(words)} so'z).")
+    print(f"[OK] O'yin #{game_id} yaratildi! Yashirin so'z: {secret} ({len(words)} so'z, {mode}).")
     return game_id
 
 
@@ -298,23 +316,27 @@ class GuessRequest(BaseModel):
 
 class NewGameRequest(BaseModel):
     secret_word: str
+    word_mode: str = "adabiy"
+
+
+class StartGameRequest(BaseModel):
+    secret_word: Optional[str] = None
+    word_mode: str = "adabiy"
 
 
 @app.on_event("startup")
 def on_startup():
     global VOCAB_SET
     init_db()
-    words = ensure_wordlist()
-    VOCAB_SET = set(words)
+    VOCAB_SET = set(ensure_wordlist("adabiy"))
 
     conn = get_db()
     count = conn.execute("SELECT COUNT(*) FROM games").fetchone()[0]
     conn.close()
-
     if count == 0:
         print("[INIT] Baza bo'sh. Birinchi AI o'yin yaratilmoqda ('kitob')...")
         try:
-            create_game_with_ai("kitob")
+            create_game_with_ai("kitob","adabiy")
         except Exception as exc:
             print(f"[OGOHLANTIRISH] AI model yuklanmadi ({exc}).")
             print("Avval `pip install sentence-transformers` o'rnating.")
@@ -335,7 +357,8 @@ def health():
     return {
         "status": "ok",
         "model": MODEL_NAME,
-        "total_words": len(VOCAB_SET),
+        "total_words": len(ensure_wordlist("adabiy")),
+        "all_words": len(ensure_wordlist("all")),
         "games_count": games_count,
     }
 
@@ -344,7 +367,7 @@ def health():
 def get_game_info(game_id: int):
     conn = get_db()
     row = conn.execute(
-        "SELECT id, created_date, total_words FROM games WHERE id = ?", (game_id,)
+        "SELECT id, created_date, total_words, word_mode FROM games WHERE id = ?", (game_id,)
     ).fetchone()
     conn.close()
     if not row:
@@ -353,7 +376,18 @@ def get_game_info(game_id: int):
         "game_id": row["id"],
         "date": row["created_date"],
         "total_words": row["total_words"],
+        "word_mode": row["word_mode"],
     }
+
+
+@app.post("/api/game/start")
+def start_game(payload: StartGameRequest):
+    mode = normalize_word_mode(payload.word_mode)
+    try:
+        game_id = create_game_with_ai(payload.secret_word,mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400,detail=str(exc))
+    return {"game_id":game_id,"total_words":len(ensure_wordlist(mode)),"word_mode":mode}
 
 
 @app.post("/api/guess")
@@ -362,9 +396,14 @@ def make_guess(payload: GuessRequest):
     if len(norm) < 2:
         raise HTTPException(status_code=400, detail="To'liq o'zbekcha so'z kiriting.")
 
-    stemmed = stem_uzbek(norm, VOCAB_SET)
-
     conn = get_db()
+    game = conn.execute("SELECT word_mode FROM games WHERE id = ?",(payload.game_id,)).fetchone()
+    if not game:
+        conn.close()
+        raise HTTPException(status_code=404,detail="Bunday o'yin topilmadi.")
+    game_mode = normalize_word_mode(game["word_mode"])
+    vocab = set(ensure_wordlist(game_mode))
+    stemmed = stem_uzbek(norm,vocab)
     row = conn.execute(
         "SELECT word, rank, similarity FROM rankings WHERE game_id = ? AND word = ?",
         (payload.game_id, stemmed),
@@ -383,6 +422,7 @@ def make_guess(payload: GuessRequest):
         "rank": row["rank"],
         "similarity": round(row["similarity"], 4),
         "is_win": row["rank"] == 1,
+        "word_mode": game_mode,
     }
 
 
@@ -416,7 +456,10 @@ def get_top_words(game_id: int, limit: int = Query(default=20, ge=1, le=100)):
 
 @app.post("/api/admin/new-game")
 def admin_new_game(payload: NewGameRequest):
-    game_id = create_game_with_ai(payload.secret_word)
+    try:
+        game_id = create_game_with_ai(payload.secret_word,payload.word_mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400,detail=str(exc))
     return {"status": "created", "game_id": game_id}
 
 
