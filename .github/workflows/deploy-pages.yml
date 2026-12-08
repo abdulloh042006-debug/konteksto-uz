@@ -1,0 +1,57 @@
+name: Deploy Konteksto UZ to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "www/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  validate-site:
+    name: Validate web app files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check PWA files
+        run: |
+          set -euo pipefail
+          test -s www/index.html
+          test -s www/manifest.json
+          test -s www/sw.js
+          test -s www/icon-192.png
+          test -s www/icon-512.png
+          test -s www/icon-maskable-512.png
+          touch www/.nojekyll
+
+  deploy:
+    name: Publish GitHub Pages site
+    if: github.ref == 'refs/heads/main'
+    needs: validate-site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./www
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
