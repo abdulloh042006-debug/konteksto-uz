@@ -1,13 +1,15 @@
 /* KONTEKSTO UZ — Service Worker
    Ilova fayllarini keshlab, oflayn ishlashni ta'minlaydi.
    Yangilanish chiqqanda CACHE_VERSION raqamini oshiring. */
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3-lexicon";
 const CACHE_NAME = `konteksto-uz-${CACHE_VERSION}`;
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./lexicon-data.js",
+  "./lexicon-data.json",
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",
