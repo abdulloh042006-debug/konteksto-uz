@@ -80,3 +80,10 @@ iOS platforma loyihasi build vaqtida Capacitor tomonidan yaratiladi; `ios/` papk
 ## AI rejimi
 
 Ilova oflayn o'yin rejimini qo'llab-quvvatlaydi. To'liq Python AI server rejimi uchun `backend.py` alohida serverda ishga tushirilishi va ilovaning Sozlamalar bo'limida API manzili ko'rsatilishi kerak.
+
+
+## Kengaytirilgan o'zbekcha lug'at
+
+Offline ilovada 2 275 ta adabiy o'zbekcha so'z bor. Sozlamalardan sheva rejimini yoqsangiz Xorazm, Vodiy, Toshkent, Buxoro–Samarqand va Qashqadaryo–Surxondaryo hududlarining 188 ta so'zi ham qo'shilib, jami 2 463 ta so'z bilan o'ynash mumkin. Sheva so'zlar hududi va adabiy muqobili bilan ko'rsatiladi.
+
+Batafsil: [docs/UZBEK_LEXICON.md](docs/UZBEK_LEXICON.md).
