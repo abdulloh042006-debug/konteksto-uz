@@ -2,7 +2,7 @@ name: Build Android APK, iOS app and Windows Setup
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     tags: ["v*"]
   pull_request:
     branches: [main]
