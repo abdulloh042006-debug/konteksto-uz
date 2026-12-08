@@ -4,12 +4,38 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  validate-lexicon:
+    name: Validate Uzbek lexicon and app syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate curated lexicon
+        run: |
+          python scripts/build_lexicon_assets.py --check
+          python scripts/validate_lexicon.py
+      - name: Validate Python and JavaScript syntax
+        run: |
+          python -m py_compile backend.py scripts/*.py
+          python scripts/check_frontend_syntax.py
+          node --check www/lexicon-data.js
+
   build-windows:
     name: Build Windows installer
     runs-on: windows-latest
